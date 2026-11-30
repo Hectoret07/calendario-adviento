@@ -18,40 +18,61 @@
   <div class="ambient-glow ambient-glow--top" aria-hidden="true"></div>
   <div class="ambient-glow ambient-glow--bottom" aria-hidden="true"></div>
 
-  <header class="hero">
-    <div class="hero__badge" id="calendar-year-badge">Adviento 2026</div>
-    <h1 class="hero__title" id="calendar-title">24 días contigo</h1>
-    <p class="hero__subtitle" id="calendar-subtitle">
-      Cada día de diciembre hasta Navidad guarda un pequeño detalle pensado para ti.
+  <!-- Pantalla de bienvenida con fotos antes de entrar al calendario -->
+  <section class="welcome-screen" id="welcome-screen" aria-label="Bienvenida">
+    <div class="hero__badge" id="welcome-year-badge">Adviento 2026</div>
+    <h1 class="hero__title" id="welcome-title">24 días contigo</h1>
+    <p class="hero__subtitle" id="welcome-subtitle">
+      Un rinconcito con nuestros recuerdos y una sorpresa para cada día de diciembre.
     </p>
 
-    <div class="hero__stats">
-      <div class="stat-pill">
-        <span class="stat-pill__dot"></span>
-        <span id="progress-text">0 de 24 abiertos</span>
-      </div>
-      <div class="stat-pill stat-pill--countdown" id="countdown-pill">
-        Cargando fecha...
-      </div>
+    <div class="welcome-gallery" id="welcome-gallery">
+      <!-- Las fotos se cargan desde app.js -->
     </div>
-  </header>
 
-  <main class="container">
-    <section class="calendar-grid" id="calendar-grid" aria-label="Calendario de Adviento de 24 días">
-      <!-- Las 24 casillas se generan desde app.js -->
-    </section>
-  </main>
+    <button type="button" class="welcome-enter-btn" id="enter-calendar-btn">
+      Entrar al calendario 🎄✨
+    </button>
+  </section>
 
-  <footer class="footer">
-    <p id="footer-signature">Hecho con todo mi cariño para ti ❤️</p>
-    <div class="footer__actions">
-      <button type="button" class="text-btn" id="toggle-snow-btn">Pausar nieve</button>
-      <span class="footer__sep" aria-hidden="true">·</span>
-      <button type="button" class="text-btn" id="reset-progress-btn" title="Reiniciar casillas abiertas">
-        Reiniciar progreso
-      </button>
-    </div>
-  </footer>
+  <div id="calendar-view" hidden>
+    <header class="hero">
+      <div class="hero__badge" id="calendar-year-badge">Adviento 2026</div>
+      <h1 class="hero__title" id="calendar-title">24 días contigo</h1>
+      <p class="hero__subtitle" id="calendar-subtitle">
+        Cada día de diciembre hasta Navidad guarda un pequeño detalle pensado para ti.
+      </p>
+
+      <div class="hero__stats">
+        <div class="stat-pill">
+          <span class="stat-pill__dot"></span>
+          <span id="progress-text">0 de 24 abiertos</span>
+        </div>
+        <div class="stat-pill stat-pill--countdown" id="countdown-pill">
+          Cargando fecha...
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="calendar-grid" id="calendar-grid" aria-label="Calendario de Adviento de 24 días">
+        <!-- Las 24 casillas se generan desde app.js -->
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p id="footer-signature">Hecho con todo mi cariño para ti ❤️</p>
+      <div class="footer__actions">
+        <button type="button" class="text-btn" id="back-to-welcome-btn">Ver fotos de inicio</button>
+        <span class="footer__sep" aria-hidden="true">·</span>
+        <button type="button" class="text-btn" id="toggle-snow-btn">Pausar nieve</button>
+        <span class="footer__sep" aria-hidden="true">·</span>
+        <button type="button" class="text-btn" id="reset-progress-btn" title="Reiniciar casillas abiertas">
+          Reiniciar progreso
+        </button>
+      </div>
+    </footer>
+  </div>
 
   <!-- Modal para mostrar el contenido de cada día -->
   <div class="modal-backdrop" id="day-modal" hidden>

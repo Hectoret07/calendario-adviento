@@ -14,6 +14,15 @@ window.ADVENT_CONFIG = {
     'Bueno amooor, another surprise eh, esto si que me ha costado bastante eh, pero vale muchisimo la penaaa',
   // Firma al pie de la página
   signature: 'Para la mejor novia del mundooo 💗💗💗',
+  // Tu número de WhatsApp con prefijo de país (sin + ni espacios, ej: '34612345678')
+  whatsappPhone: '34622386890',
+  // Fotos para el menú de bienvenida antes de entrar al calendario
+  welcomePhotos: [
+    { src: 'assets/fotos/portada-1.jpg', caption: 'Dias super guays en el brosquiiiil 💗' },
+    { src: 'assets/fotos/portada-2.jpg', caption: 'Siempre juntos, amorchitooo 💗' },
+    { src: 'assets/fotos/portada-3.jpg', caption: 'Recordemos madrid amooor ☀️' },
+    { src: 'assets/fotos/portada-4.jpg', caption: 'Super Graduaciiioooon 💐💗' },
+  ],
 };
 
 /**
@@ -34,7 +43,7 @@ window.ADVENT_DAYS = [
     type: 'letter',
     title: 'Empieza diciembre, amooorchitooo',
     content:
-      'Bueno amoor, pues hoy empieza diciembre ya, que barbaridad lo rápido que pasa el tiempo contigo. Quería hacerte algo super guay este año, así que durante estos 24 días vas a tener cada día una sorpresita nueva por aquí: cartitas, fotos nuestras, mimitos y algún que otro juegooo. Te lo digo enserio, estar contigo es lo mejor que me ha pasado en la vida y te mereces esto y muchísimo másss.',
+      'Bueno amoor, pues hoy empieza diciembre ya, que barbaridad lo rápido que pasa el tiempo contigo. Este año, porfin, queria hacer algo diferente, así que durante estos 24 días vas a tener tu propio calendario de advientooo, cada día una sorpresita nueva por aquí: cartitas, fotos nuestras, mimitos y algún que otro juegooo. Te lo digo enserio, estar contigo es lo mejor que me ha pasado en la vida y te mereces esto y muchísimo másss amooorchitoooo. Te quiero muchisimooooo 💗💗💗',
     note: 'Nada de hacer trampas intentando abrir los demás días antes de hora ehhh JAJSJA 💗, que te conozcooo',
   },
   {

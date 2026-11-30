@@ -706,7 +706,10 @@ body {
   font-size: 0.8rem;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 0.75rem;
+  max-width: calc(100vw - 1.5rem);
+  width: max-content;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
@@ -719,8 +722,125 @@ body {
   color: var(--cranberry);
   border: none;
   border-radius: 999px;
-  padding: 0.2rem 0.65rem;
+  padding: 0.25rem 0.75rem;
   font-size: 0.75rem;
   font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .preview-banner {
+    border-radius: 14px;
+    font-size: 0.72rem;
+    padding: 0.4rem 0.75rem;
+  }
+}
+
+/* Pantalla de bienvenida con fotos */
+.welcome-screen[hidden],
+#calendar-view[hidden] {
+  display: none !important;
+}
+
+.welcome-screen {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 3rem 1.25rem 3.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.welcome-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 215px));
+  justify-content: center;
+  gap: 1.25rem;
+  width: 100%;
+  margin: 2rem 0 2.4rem;
+}
+
+.welcome-polaroid {
+  background: var(--parchment);
+  color: var(--ink-dark);
+  padding: 0.65rem 0.65rem 0.9rem;
+  border-radius: 12px;
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.38);
+  transition: transform 0.28s ease, box-shadow 0.28s ease;
+}
+
+.welcome-polaroid:nth-child(odd) {
+  transform: rotate(-1.8deg);
+}
+
+.welcome-polaroid:nth-child(even) {
+  transform: rotate(1.8deg);
+}
+
+.welcome-polaroid:hover {
+  transform: translateY(-6px) rotate(0deg) scale(1.03);
+  box-shadow: 0 24px 44px rgba(0, 0, 0, 0.48);
+}
+
+.welcome-polaroid img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 7px;
+  display: block;
+}
+
+.welcome-polaroid figcaption {
+  margin-top: 0.65rem;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--ink-dark);
+}
+
+.welcome-enter-btn {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: linear-gradient(135deg, var(--cranberry) 0%, var(--cranberry-light) 100%);
+  color: #fff;
+  font-family: var(--font-sans);
+  font-size: 1.05rem;
+  font-weight: 700;
+  padding: 0.95rem 2.2rem;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 12px 28px rgba(158, 42, 52, 0.45), 0 0 0 4px rgba(230, 184, 101, 0.16);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.welcome-enter-btn:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 16px 34px rgba(158, 42, 52, 0.55), 0 0 0 5px rgba(230, 184, 101, 0.28);
+}
+
+.welcome-enter-btn:active {
+  transform: translateY(0);
+}
+
+@media (max-width: 600px) {
+  .welcome-gallery {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.85rem;
+  }
+
+  .welcome-polaroid {
+    padding: 0.45rem 0.45rem 0.7rem;
+  }
+
+  .welcome-polaroid figcaption {
+    font-size: 0.95rem;
+  }
 }

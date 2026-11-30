@@ -24,12 +24,61 @@
   const exitPreviewBtn = document.getElementById('exit-preview-btn');
   const toggleSnowBtn = document.getElementById('toggle-snow-btn');
   const resetProgressBtn = document.getElementById('reset-progress-btn');
+  const welcomeScreen = document.getElementById('welcome-screen');
+  const calendarView = document.getElementById('calendar-view');
+  const welcomeGallery = document.getElementById('welcome-gallery');
+  const enterCalendarBtn = document.getElementById('enter-calendar-btn');
+  const backToWelcomeBtn = document.getElementById('back-to-welcome-btn');
 
   // Aplicar textos configurables
+  document.getElementById('welcome-year-badge').textContent = `Adviento ${config.year}`;
+  document.getElementById('welcome-title').textContent = config.title;
+  document.getElementById('welcome-subtitle').textContent = config.subtitle;
   document.getElementById('calendar-year-badge').textContent = `Adviento ${config.year}`;
   document.getElementById('calendar-title').textContent = config.title;
   document.getElementById('calendar-subtitle').textContent = config.subtitle;
   document.getElementById('footer-signature').textContent = config.signature;
+
+  function renderWelcomeGallery() {
+    const photos =
+      Array.isArray(config.welcomePhotos) && config.welcomePhotos.length > 0
+        ? config.welcomePhotos
+        : days
+            .filter((d) => d.type === 'photo' && d.imageUrl)
+            .map((d) => ({ src: d.imageUrl, caption: d.caption || d.title }));
+
+    welcomeGallery.innerHTML = '';
+    photos.forEach((photo) => {
+      const card = document.createElement('figure');
+      card.className = 'welcome-polaroid';
+
+      const img = document.createElement('img');
+      img.src = photo.src;
+      img.alt = photo.caption || 'Recuerdo nuestro';
+      img.loading = 'lazy';
+
+      const cap = document.createElement('figcaption');
+      cap.textContent = photo.caption || '';
+
+      card.appendChild(img);
+      card.appendChild(cap);
+      welcomeGallery.appendChild(card);
+    });
+  }
+
+  enterCalendarBtn.addEventListener('click', () => {
+    welcomeScreen.hidden = true;
+    calendarView.hidden = false;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  backToWelcomeBtn.addEventListener('click', () => {
+    calendarView.hidden = true;
+    welcomeScreen.hidden = false;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  renderWelcomeGallery();
 
   if (isPreview) {
     previewBanner.hidden = false;
@@ -229,6 +278,13 @@
     modalBody.appendChild(polaroid);
   }
 
+  function buildWhatsAppUrl(item) {
+    const phone = String(config.whatsappPhone || '').replace(/\D/g, '');
+    const message = `¡Hola amorchitooo! 💗 Quiero canjear mi vale del Día ${item.day}: "${item.voucherTitle}" — ${item.voucherDesc}`;
+    const encoded = encodeURIComponent(message);
+    return phone ? `https://wa.me/${phone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+  }
+
   function renderVoucherDay(item) {
     const isRedeemed = redeemedVouchers.has(item.day);
     const box = document.createElement('div');
@@ -238,18 +294,22 @@
       <div class="voucher-box__reward">${item.voucherTitle}</div>
       <div class="voucher-box__desc">${item.voucherDesc}</div>
       <button type="button" class="primary-btn ${isRedeemed ? 'primary-btn--redeemed' : ''}">
-        ${isRedeemed ? 'Vale canjeado ✓ ❤️' : 'Canjear vale ahora'}
+        ${isRedeemed ? 'Vale canjeado ✓ · Enviar por WhatsApp 💬' : 'Canjear y enviar por WhatsApp 💬'}
       </button>
     `;
 
     const btn = box.querySelector('button');
     btn.addEventListener('click', () => {
-      if (redeemedVouchers.has(item.day)) return;
-      redeemedVouchers.add(item.day);
-      saveSet(STORAGE_KEYS.redeemed, redeemedVouchers);
-      btn.classList.add('primary-btn--redeemed');
-      btn.textContent = 'Vale canjeado ✓ 💗';
-      showToast('¡Vale guardado amooorchitooo! Enséñamelo cuando quieras usarlo 💗');
+      if (!redeemedVouchers.has(item.day)) {
+        redeemedVouchers.add(item.day);
+        saveSet(STORAGE_KEYS.redeemed, redeemedVouchers);
+        btn.classList.add('primary-btn--redeemed');
+        btn.textContent = 'Vale canjeado ✓ · Enviar por WhatsApp 💬';
+        showToast('¡Vale canjeado! Abriendo WhatsApp para enviármelo 💗');
+      } else {
+        showToast('Abriendo WhatsApp para enviarme el vale 💗');
+      }
+      window.open(buildWhatsAppUrl(item), '_blank', 'noopener');
     });
 
     modalBody.appendChild(box);
