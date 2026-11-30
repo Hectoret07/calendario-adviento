@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>24 Días Contigo — Calendario de Adviento</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <div class="ambient-glow ambient-glow--top" aria-hidden="true"></div>
+  <div class="ambient-glow ambient-glow--bottom" aria-hidden="true"></div>
+
+  <header class="hero">
+    <div class="hero__badge" id="calendar-year-badge">Adviento 2026</div>
+    <h1 class="hero__title" id="calendar-title">24 días contigo</h1>
+    <p class="hero__subtitle" id="calendar-subtitle">
+      Cada día de diciembre hasta Navidad guarda un pequeño detalle pensado para ti.
+    </p>
+
+    <div class="hero__stats">
+      <div class="stat-pill">
+        <span class="stat-pill__dot"></span>
+        <span id="progress-text">0 de 24 abiertos</span>
+      </div>
+      <div class="stat-pill stat-pill--countdown" id="countdown-pill">
+        Cargando fecha...
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="calendar-grid" id="calendar-grid" aria-label="Calendario de Adviento de 24 días">
+      <!-- Las 24 casillas se generan desde app.js -->
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p id="footer-signature">Hecho con todo mi cariño para ti ❤️</p>
+    <div class="footer__actions">
+      <button type="button" class="text-btn" id="toggle-snow-btn">Pausar nieve</button>
+      <span class="footer__sep" aria-hidden="true">·</span>
+      <button type="button" class="text-btn" id="reset-progress-btn" title="Reiniciar casillas abiertas">
+        Reiniciar progreso
+      </button>
+    </div>
+  </footer>
+
+  <!-- Modal para mostrar el contenido de cada día -->
+  <div class="modal-backdrop" id="day-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button type="button" class="modal-close" id="modal-close-btn" aria-label="Cerrar ventana">
+        ✕
+      </button>
+      <div class="modal-ribbon" id="modal-day-label">Día 1</div>
+      <h2 class="modal-title" id="modal-title">Título del día</h2>
+      <div class="modal-body" id="modal-body">
+        <!-- Contenido dinámico -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de aviso (para días bloqueados o acciones) -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Banner discreto cuando está activo ?preview=1 -->
+  <div class="preview-banner" id="preview-banner" hidden>
+    <span>Modo vista previa activo (todos los días desbloqueados para probar).</span>
+    <button type="button" id="exit-preview-btn">Ver modo real</button>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,508 @@
+(function () {
+  const config = window.ADVENT_CONFIG;
+  const days = window.ADVENT_DAYS;
+
+  const STORAGE_KEYS = {
+    opened: `advent_opened_${config.year}`,
+    redeemed: `advent_redeemed_${config.year}`,
+    challenges: `advent_challenges_${config.year}`,
+  };
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const isPreview = urlParams.get('preview') === '1';
+
+  const gridEl = document.getElementById('calendar-grid');
+  const progressEl = document.getElementById('progress-text');
+  const countdownEl = document.getElementById('countdown-pill');
+  const modalBackdrop = document.getElementById('day-modal');
+  const modalCloseBtn = document.getElementById('modal-close-btn');
+  const modalDayLabel = document.getElementById('modal-day-label');
+  const modalTitle = document.getElementById('modal-title');
+  const modalBody = document.getElementById('modal-body');
+  const toastEl = document.getElementById('toast');
+  const previewBanner = document.getElementById('preview-banner');
+  const exitPreviewBtn = document.getElementById('exit-preview-btn');
+  const toggleSnowBtn = document.getElementById('toggle-snow-btn');
+  const resetProgressBtn = document.getElementById('reset-progress-btn');
+
+  // Aplicar textos configurables
+  document.getElementById('calendar-year-badge').textContent = `Adviento ${config.year}`;
+  document.getElementById('calendar-title').textContent = config.title;
+  document.getElementById('calendar-subtitle').textContent = config.subtitle;
+  document.getElementById('footer-signature').textContent = config.signature;
+
+  if (isPreview) {
+    previewBanner.hidden = false;
+  }
+
+  exitPreviewBtn.addEventListener('click', () => {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('preview');
+    window.location.href = url.toString();
+  });
+
+  function loadSet(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      return new Set(raw ? JSON.parse(raw) : []);
+    } catch {
+      return new Set();
+    }
+  }
+
+  function saveSet(key, set) {
+    localStorage.setItem(key, JSON.stringify([...set]));
+  }
+
+  const openedDays = loadSet(STORAGE_KEYS.opened);
+  const redeemedVouchers = loadSet(STORAGE_KEYS.redeemed);
+  const completedChallenges = loadSet(STORAGE_KEYS.challenges);
+
+  let toastTimer = null;
+  function showToast(message) {
+    toastEl.textContent = message;
+    toastEl.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toastEl.hidden = true;
+    }, 3200);
+  }
+
+  function getUnlockedMaxDay() {
+    if (isPreview) return 24;
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = now.getMonth(); // 0 = enero, 10 = nov, 11 = dic
+    const date = now.getDate();
+
+    if (year > config.year) return 24;
+    if (year < config.year) return 0;
+    if (month === 11) return Math.min(date, 24);
+    return 0;
+  }
+
+  function updateCountdown() {
+    if (isPreview) {
+      countdownEl.textContent = 'Vista previa · 24 días activos';
+      return;
+    }
+
+    const now = new Date();
+    const startOfDec = new Date(config.year, 11, 1, 0, 0, 0);
+    const christmas = new Date(config.year, 11, 25, 0, 0, 0);
+
+    if (now < startOfDec) {
+      const diff = startOfDec - now;
+      const hours = Math.floor(diff / (1000 * 60 * 60));
+      const mins = Math.floor((diff / (1000 * 60)) % 60);
+      const secs = Math.floor((diff / 1000) % 60);
+      countdownEl.textContent =
+        hours > 24
+          ? `Faltan ${Math.ceil(hours / 24)} días para el 1 de dic.`
+          : `Día 1 en ${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      return;
+    }
+
+    if (now < christmas) {
+      const daysLeft = 24 - now.getDate();
+      countdownEl.textContent =
+        daysLeft === 0 ? '¡Hoy es Nochebuena! 🎄' : `Faltan ${daysLeft} días para Nochebuena`;
+      return;
+    }
+
+    countdownEl.textContent = '¡Feliz Navidad! 🎄❤️';
+  }
+
+  function renderGrid() {
+    const unlockedMax = getUnlockedMaxDay();
+    gridEl.innerHTML = '';
+
+    days.forEach((item) => {
+      const isUnlocked = item.day <= unlockedMax;
+      const isOpened = openedDays.has(item.day);
+      const isToday = !isPreview && item.day === unlockedMax && unlockedMax > 0 && !isOpened;
+
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'day-card';
+      if (!isUnlocked) card.classList.add('day-card--locked');
+      if (isOpened) card.classList.add('day-card--opened');
+      if (isToday) card.classList.add('day-card--today');
+
+      let statusLabel = 'Bloqueado';
+      if (isOpened) statusLabel = 'Abierto ✓';
+      else if (isToday) statusLabel = '¡Abrir hoy!';
+      else if (isUnlocked) statusLabel = 'Disponible';
+
+      card.innerHTML = `
+        <div class="day-card__top">
+          <span>Dic</span>
+          <span>${isUnlocked ? item.icon : '🔒'}</span>
+        </div>
+        <div class="day-card__number">${item.day}</div>
+        <div class="day-card__status">${statusLabel}</div>
+      `;
+
+      card.addEventListener('click', () => {
+        if (!isUnlocked) {
+          card.classList.remove('day-card--shake');
+          void card.offsetWidth;
+          card.classList.add('day-card--shake');
+          showToast(`¡Eh tonti, sin hacer trampas! El día ${item.day} se abre el ${item.day} de diciembre 💗`);
+          return;
+        }
+        openDayModal(item);
+      });
+
+      gridEl.appendChild(card);
+    });
+
+    progressEl.textContent = `${openedDays.size} de 24 abiertos`;
+  }
+
+  function openDayModal(item) {
+    openedDays.add(item.day);
+    saveSet(STORAGE_KEYS.opened, openedDays);
+    renderGrid();
+
+    modalDayLabel.textContent = `Día ${item.day} de diciembre`;
+    modalTitle.textContent = item.title;
+    modalBody.innerHTML = '';
+
+    // Contenido principal
+    if (item.type === 'photo') {
+      renderPhotoDay(item);
+    }
+
+    const textEl = document.createElement('p');
+    textEl.textContent = item.content;
+    modalBody.appendChild(textEl);
+
+    if (item.note) {
+      const noteEl = document.createElement('div');
+      noteEl.className = 'modal-note';
+      noteEl.textContent = item.note;
+      modalBody.appendChild(noteEl);
+    }
+
+    if (item.type === 'voucher') renderVoucherDay(item);
+    if (item.type === 'quiz') renderQuizDay(item);
+    if (item.type === 'scratch') renderScratchDay(item);
+    if (item.type === 'riddle') renderRiddleDay(item);
+    if (item.type === 'challenge') renderChallengeDay(item);
+
+    modalBackdrop.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+
+  function renderPhotoDay(item) {
+    const polaroid = document.createElement('div');
+    polaroid.className = 'polaroid';
+
+    const wrap = document.createElement('div');
+    wrap.className = 'polaroid__img-wrap';
+
+    const img = document.createElement('img');
+    img.className = 'polaroid__img';
+    img.src = item.imageUrl;
+    img.alt = item.caption || item.title;
+
+    img.onerror = () => {
+      wrap.innerHTML = `
+        <div class="polaroid__placeholder">
+          📷 <strong>Espacio para vuestra foto</strong><br/>
+          Guarda una imagen en <code>${item.imageUrl}</code> para verla aquí.
+        </div>
+      `;
+    };
+
+    wrap.appendChild(img);
+    polaroid.appendChild(wrap);
+
+    if (item.caption) {
+      const cap = document.createElement('div');
+      cap.className = 'polaroid__caption';
+      cap.textContent = item.caption;
+      polaroid.appendChild(cap);
+    }
+
+    modalBody.appendChild(polaroid);
+  }
+
+  function renderVoucherDay(item) {
+    const isRedeemed = redeemedVouchers.has(item.day);
+    const box = document.createElement('div');
+    box.className = 'voucher-box';
+    box.innerHTML = `
+      <div class="voucher-box__tag">Vale especial · Sin fecha de caducidad</div>
+      <div class="voucher-box__reward">${item.voucherTitle}</div>
+      <div class="voucher-box__desc">${item.voucherDesc}</div>
+      <button type="button" class="primary-btn ${isRedeemed ? 'primary-btn--redeemed' : ''}">
+        ${isRedeemed ? 'Vale canjeado ✓ ❤️' : 'Canjear vale ahora'}
+      </button>
+    `;
+
+    const btn = box.querySelector('button');
+    btn.addEventListener('click', () => {
+      if (redeemedVouchers.has(item.day)) return;
+      redeemedVouchers.add(item.day);
+      saveSet(STORAGE_KEYS.redeemed, redeemedVouchers);
+      btn.classList.add('primary-btn--redeemed');
+      btn.textContent = 'Vale canjeado ✓ 💗';
+      showToast('¡Vale guardado amooorchitooo! Enséñamelo cuando quieras usarlo 💗');
+    });
+
+    modalBody.appendChild(box);
+  }
+
+  function renderQuizDay(item) {
+    const q = document.createElement('p');
+    q.style.marginTop = '1rem';
+    q.style.fontWeight = '600';
+    q.textContent = item.question;
+    modalBody.appendChild(q);
+
+    const optionsWrap = document.createElement('div');
+    optionsWrap.className = 'quiz-options';
+
+    const feedback = document.createElement('div');
+    feedback.className = 'quiz-feedback';
+
+    item.options.forEach((optText, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'quiz-option';
+      btn.textContent = optText;
+      btn.addEventListener('click', () => {
+        optionsWrap.querySelectorAll('button').forEach((b) => {
+          b.classList.remove('quiz-option--wrong', 'quiz-option--correct');
+        });
+        if (idx === item.correctIndex) {
+          btn.classList.add('quiz-option--correct');
+          feedback.textContent = item.successMsg;
+          feedback.style.color = '#1c4a32';
+        } else {
+          btn.classList.add('quiz-option--wrong');
+          feedback.textContent = 'Casi... ¡prueba otra respuesta! 😉';
+          feedback.style.color = '#9e2a34';
+        }
+      });
+      optionsWrap.appendChild(btn);
+    });
+
+    modalBody.appendChild(optionsWrap);
+    modalBody.appendChild(feedback);
+  }
+
+  function renderScratchDay(item) {
+    const container = document.createElement('div');
+    container.className = 'scratch-container';
+
+    const prize = document.createElement('div');
+    prize.className = 'scratch-prize';
+    prize.textContent = item.prize;
+    container.appendChild(prize);
+
+    const canvas = document.createElement('canvas');
+    canvas.className = 'scratch-canvas';
+    container.appendChild(canvas);
+    modalBody.appendChild(container);
+
+    requestAnimationFrame(() => {
+      const rect = container.getBoundingClientRect();
+      canvas.width = rect.width || 440;
+      canvas.height = rect.height || 150;
+      const ctx = canvas.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, '#d9a441');
+      grad.addColorStop(0.5, '#f2d08a');
+      grad.addColorStop(1, '#c8902e');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = '#5a3c0c';
+      ctx.font = '600 16px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('✨ Rasca aquí para descubrir tu sorpresa ✨', canvas.width / 2, canvas.height / 2);
+
+      let scratching = false;
+      ctx.globalCompositeOperation = 'destination-out';
+
+      const scratchAt = (clientX, clientY) => {
+        const bounds = canvas.getBoundingClientRect();
+        const x = ((clientX - bounds.left) / bounds.width) * canvas.width;
+        const y = ((clientY - bounds.top) / bounds.height) * canvas.height;
+        ctx.beginPath();
+        ctx.arc(x, y, 22, 0, Math.PI * 2);
+        ctx.fill();
+      };
+
+      canvas.addEventListener('pointerdown', (e) => {
+        scratching = true;
+        scratchAt(e.clientX, e.clientY);
+      });
+      window.addEventListener('pointerup', () => {
+        scratching = false;
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!scratching) return;
+        scratchAt(e.clientX, e.clientY);
+      });
+    });
+  }
+
+  function renderRiddleDay(item) {
+    const q = document.createElement('div');
+    q.className = 'modal-note';
+    q.textContent = item.riddleQuestion;
+    modalBody.appendChild(q);
+
+    const form = document.createElement('form');
+    form.className = 'riddle-form';
+    form.innerHTML = `
+      <input type="text" class="riddle-input" placeholder="Escribe tu respuesta..." />
+      <button type="submit" class="primary-btn">Comprobar</button>
+    `;
+
+    const result = document.createElement('div');
+    result.className = 'riddle-reveal';
+    result.hidden = true;
+
+    const hintBtn = document.createElement('button');
+    hintBtn.type = 'button';
+    hintBtn.className = 'text-btn';
+    hintBtn.style.marginTop = '0.65rem';
+    hintBtn.style.color = '#9e2a34';
+    hintBtn.textContent = 'Ver respuesta';
+    hintBtn.addEventListener('click', () => {
+      result.hidden = false;
+      result.textContent = item.revealText;
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = form.querySelector('input').value.trim().toLowerCase();
+      if (!val) return;
+      const matched = item.acceptedAnswers.some((ans) => val.includes(ans.toLowerCase()));
+      result.hidden = false;
+      if (matched) {
+        result.textContent = `¡Acertaste! ${item.revealText}`;
+      } else {
+        result.textContent = 'Mmm casi, inténtalo otra vez o pulsa "Ver respuesta" 😉';
+      }
+    });
+
+    modalBody.appendChild(form);
+    modalBody.appendChild(hintBtn);
+    modalBody.appendChild(result);
+  }
+
+  function renderChallengeDay(item) {
+    const done = completedChallenges.has(item.day);
+    const wrap = document.createElement('div');
+    wrap.style.marginTop = '1.2rem';
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `primary-btn ${done ? 'primary-btn--redeemed' : ''}`;
+    btn.textContent = done ? 'Reto cumplido ✓ ❤️' : item.challengeBtn || 'Aceptar reto';
+
+    btn.addEventListener('click', () => {
+      if (completedChallenges.has(item.day)) return;
+      completedChallenges.add(item.day);
+      saveSet(STORAGE_KEYS.challenges, completedChallenges);
+      btn.classList.add('primary-btn--redeemed');
+      btn.textContent = 'Reto cumplido ✓ 💗';
+      showToast('¡Oleee! Me encanta hacer estas cosas contigooo 💗');
+    });
+
+    wrap.appendChild(btn);
+    modalBody.appendChild(wrap);
+  }
+
+  function closeModal() {
+    modalBackdrop.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  modalCloseBtn.addEventListener('click', closeModal);
+  modalBackdrop.addEventListener('click', (e) => {
+    if (e.target === modalBackdrop) closeModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modalBackdrop.hidden) closeModal();
+  });
+
+  resetProgressBtn.addEventListener('click', () => {
+    if (!confirm('¿Seguro que quieres reiniciar todas las casillas abiertas?')) return;
+    openedDays.clear();
+    redeemedVouchers.clear();
+    completedChallenges.clear();
+    localStorage.removeItem(STORAGE_KEYS.opened);
+    localStorage.removeItem(STORAGE_KEYS.redeemed);
+    localStorage.removeItem(STORAGE_KEYS.challenges);
+    renderGrid();
+    showToast('Progreso reiniciado');
+  });
+
+  // Animación suave de nieve
+  const snowCanvas = document.getElementById('snow-canvas');
+  const snowCtx = snowCanvas.getContext('2d');
+  let snowEnabled = true;
+  let flakes = [];
+
+  function initSnow() {
+    snowCanvas.width = window.innerWidth;
+    snowCanvas.height = window.innerHeight;
+    const count = Math.min(75, Math.floor(window.innerWidth / 18));
+    flakes = Array.from({ length: count }, () => ({
+      x: Math.random() * snowCanvas.width,
+      y: Math.random() * snowCanvas.height,
+      r: Math.random() * 2.4 + 1,
+      speedY: Math.random() * 0.8 + 0.35,
+      speedX: (Math.random() - 0.5) * 0.4,
+      opacity: Math.random() * 0.55 + 0.25,
+    }));
+  }
+
+  function animateSnow() {
+    snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+    if (snowEnabled) {
+      for (const f of flakes) {
+        f.y += f.speedY;
+        f.x += f.speedX;
+        if (f.y > snowCanvas.height) {
+          f.y = -5;
+          f.x = Math.random() * snowCanvas.width;
+        }
+        if (f.x > snowCanvas.width) f.x = 0;
+        if (f.x < 0) f.x = snowCanvas.width;
+
+        snowCtx.beginPath();
+        snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        snowCtx.fillStyle = `rgba(255, 250, 240, ${f.opacity})`;
+        snowCtx.fill();
+      }
+    }
+    requestAnimationFrame(animateSnow);
+  }
+
+  toggleSnowBtn.addEventListener('click', () => {
+    snowEnabled = !snowEnabled;
+    toggleSnowBtn.textContent = snowEnabled ? 'Pausar nieve' : 'Activar nieve';
+  });
+
+  window.addEventListener('resize', initSnow);
+
+  initSnow();
+  animateSnow();
+  renderGrid();
+  updateCountdown();
+  setInterval(() => {
+    updateCountdown();
+    // Si cambia de día a medianoche, refrescar la cuadrícula automáticamente
+    if (!isPreview) renderGrid();
+  }, 1000);
+})();

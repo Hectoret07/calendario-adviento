@@ -1,0 +1,7 @@
+Guarda aquí tus fotos para los días de recuerdo del calendario:
+- dia-3.jpg
+- dia-10.jpg
+- dia-17.jpg
+- dia-22.jpg
+
+Si usas .png o .webp, recuerda actualizar la ruta (imageUrl) en data.js.
