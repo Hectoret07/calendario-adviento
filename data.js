@@ -34,7 +34,7 @@ window.ADVENT_DAYS = [
     type: 'letter',
     title: 'Empieza diciembre, amooorchitooo',
     content:
-      'Bueno amoor, pues hoy empieza diciembre ya, que barbaridad lo rápido que pasa el tiempo contigo. Quería hacerte algo super guay este año, así que durante estos 24 días vas a tener cada día una sorpresita nueva por aquí: cartitas, fotos nuestras, vales para mimarte y algún que otro jueguito. Te lo digo enserio, estar contigo es lo mejor que me ha pasado en la vida y te mereces esto y muchísimo másss.',
+      'Bueno amoor, pues hoy empieza diciembre ya, que barbaridad lo rápido que pasa el tiempo contigo. Quería hacerte algo super guay este año, así que durante estos 24 días vas a tener cada día una sorpresita nueva por aquí: cartitas, fotos nuestras, mimitos y algún que otro juegooo. Te lo digo enserio, estar contigo es lo mejor que me ha pasado en la vida y te mereces esto y muchísimo másss.',
     note: 'Nada de hacer trampas intentando abrir los demás días antes de hora ehhh JAJSJA 💗, que te conozcooo',
   },
   {
@@ -63,7 +63,7 @@ window.ADVENT_DAYS = [
     type: 'quiz',
     title: 'Mini Quiz para mi amorchito',
     content: 'A ver a ver si aciertas esta a la primera eh, que es facilísima:',
-    question: '¿Quién tiene siempre razón en esta relación (aunque tú digas que no)?',
+    question: '¿Quién tiene siempre razón de los dooos amooorchitooo (aunque tú digas que no)?',
     options: [
       'Héctor, claramente (siempre tengo razón JAJSJA)',
       'Tú, porque al final siempre acabo haciendo lo que tú quieres',
