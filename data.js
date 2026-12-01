@@ -50,9 +50,9 @@ window.ADVENT_DAYS = [
     day: 2,
     icon: '🎟️',
     type: 'voucher',
-    title: 'Planazo de peli y mantita',
+    title: 'Planazo a tu gustoo 💗',
     content:
-      'Hoy mandas tú al 100% amooorchitooo. Cojo el Chromecast, vamos al brosquil, nos ponemos súper cómodos y vemos la peli o serie que tú quieraaaas.',
+      'Amooorchitoooo, si activas este vale, puedes escoger el plan que mas te apetezca hacer, y yo tendre que acatarlo sin rechistaaar jijij, te quiero muchisimooo 💗',
     voucherTitle: 'Noche de Peli + Pizza',
     voucherDesc: 'Tú eliges la peli, la pizza y los snacks. Y yo hago de chófer si o si 💗',
   },
