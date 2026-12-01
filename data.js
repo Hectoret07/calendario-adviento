@@ -53,8 +53,8 @@ window.ADVENT_DAYS = [
     title: 'Planazo a tu gustoo 💗',
     content:
       'Amooorchitoooo, si activas este vale, puedes escoger el plan que mas te apetezca hacer, y yo tendre que acatarlo sin rechistaaar jijij, te quiero muchisimooo 💗',
-    voucherTitle: 'Noche de Peli + Pizza',
-    voucherDesc: 'Tú eliges la peli, la pizza y los snacks. Y yo hago de chófer si o si 💗',
+    voucherTitle: 'Vale por lo que mas te apetezca',
+    voucherDesc: 'Tu eliges el plan, y sea lo que sea, yo lo hagoo 💗',
   },
   {
     day: 3,
