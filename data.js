@@ -64,7 +64,7 @@ window.ADVENT_DAYS = [
     imageUrl: 'assets/fotos/dia-3.jpg',
     caption: 'De mis fotos favoritas contigooo 💗',
     content:
-      'Es que mira qué guapos salimos aquí por favorrr. Cada vez que veo fotos así nuestras me pongo súper feliz, de verdad que me encanta lo bien que nos lo pasamos siempre juntos, incluso haciendo tonterías.',
+      'Buah amor, mira que nos divertimos este dia eh, me acuerdo que habia una carretera cortada, y por eso tuvimos que dar una vuelta historica JASJJAS, pero valio muchisimo la pena la verdad te lo digo, yo creo que es la mejor ruta en moto que he hecho nunca, te quiero muchisisiiiimoooo amoooooorchitooooo 💗💗💗💗.',
   },
   {
     day: 4,
