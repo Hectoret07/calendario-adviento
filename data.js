@@ -75,8 +75,8 @@ window.ADVENT_DAYS = [
     question: '¿Quién tiene siempre razón de los dooos amooorchitooo (aunque tú digas que no)?',
     options: [
       'Héctor, claramente (siempre tengo razón JAJSJA)',
-      'Tú, porque al final siempre acabo haciendo lo que tú quieres',
-      'Tú, pero solo porque te quiero muchísimo y haces conmigo lo que te da la gana 💗',
+      'Tú, pero porque estoy obligado a obecerte JAJSJA',
+      'Tú, pero solo porque te quiero muchísimoooo y siempre quiero hacerte casoo porque eres la mejooooor 💗💗💗💗',
     ],
     correctIndex: 2,
     successMsg: 'Siii tonti, al final siempre ganas tú porque te quiero demasiadooo JAJSJA 💗',
