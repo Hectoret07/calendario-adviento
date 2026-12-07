@@ -106,7 +106,7 @@ window.ADVENT_DAYS = [
     content: 'A ver si sacas este acertijo a la primera, amoooor:',
     note: 'Pista: el juego al que más juegas amoooor 😉',
     riddleQuestion:
-      'Si para ganar has de acertar, para perder has de no acertar, si ganas, te recompensaré, y si pierdes te enfadarás, ¿qué juego soy?',
+      'Si para ganar has de acertar, para perder no has de acertar, si ganas, te recompensaré, y si pierdes te enfadarás, ¿qué juego soy?',
     acceptedAnswers: ['fortnite', 'fornite'],
     revealText: '¡Fortnite! 🎮💗',
   },
