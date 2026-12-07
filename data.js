@@ -114,10 +114,10 @@ window.ADVENT_DAYS = [
     day: 8,
     icon: '💌',
     type: 'letter',
-    title: 'Por si hoy no te lo he dicho',
+    title: 'Quiero recordarte una cosa amor...',
     content:
-      'Amoor, solo quería recordarte hoy que eres la chica más guapa, cariñosa y divertida que conozco. Me encantas estés como estés: súper arreglada para salir, o en casa con mi camiseta sin maquillar y despeinada. Me flipa tenerte en mi vida y poder apoyarte en todo, saques las notas que saques y pase lo que pase, siempre voy a estar aquí contigo.',
-    note: 'Te quiero muchisimooo mi vida, nunca lo dudes 💗💗💗',
+      'Amooooorchitooooo, solo queria recordarte hoy que eres la chica más guapa, cariñosa y divertida que conozco. Me encantas estés como estés: súper arreglada para salir, o en casa con mi camiseta sin maquillar y despeinada. Me flipa tenerte en mi vida y poder apoyarte en todo, saques las notas que saques y pase lo que pase, siempre voy a estar aquí contigo.',
+    note: 'te quiero muchisimooooo amorchiiiitoooo, eres la mejoooor💗💗💗💗',
   },
   {
     day: 9,
