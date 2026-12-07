@@ -100,13 +100,15 @@ window.ADVENT_DAYS = [
   },
   {
     day: 7,
-    icon: '☕',
-    type: 'voucher',
-    title: 'Vale por desayuno o merienda',
-    content:
-      'Para cuando tengas antojo de algo rico o después de estudiar a tope. Invita tu novio oficial si o si.',
-    voucherTitle: 'Desayuno o Merienda Especial',
-    voucherDesc: 'Café, chocolate caliente, churros, gofre o lo que más te apetezca ese día 💗',
+    icon: '🎮',
+    type: 'riddle',
+    title: 'Acertijo del día 7',
+    content: 'A ver si sacas este acertijo a la primera, amoooor:',
+    note: 'Pista: el juego al que más juegas amoooor 😉',
+    riddleQuestion:
+      'Si para ganar has de acertar, para perder has de no acertar, si ganas, te recompensaré, y si pierdes te enfadarás, ¿qué juego soy?',
+    acceptedAnswers: ['fortnite', 'fornite'],
+    revealText: '¡Fortnite! 🎮💗',
   },
   {
     day: 8,
