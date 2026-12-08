@@ -121,15 +121,12 @@ window.ADVENT_DAYS = [
   },
   {
     day: 9,
-    icon: '🔮',
-    type: 'riddle',
-    title: 'Acertijo rápido (a ver si lo pillas)',
+    icon: '💌',
+    type: 'letter',
+    title: 'Perdón, amor...',
     content:
-      'Si lo aciertas a la primera te debo un abrazo súper fuerte y un millón de besos hoy. Vengaaa que tú puedeeees:',
-    riddleQuestion:
-      'Es nuestro sitio estrella para desconectar, llevar el Chromecast, hacer pizza de pepperoni y estar juntitos sin que nadie moleste. ¿Cuál es?',
-    acceptedAnswers: ['brosquil', 'el brosquil'],
-    revealText: '¡El Brosquil! Nuestro sitio top del mundo JAJSJA 💗',
+      'Hola amor, esto es muy improvisado, pero necesito hablar contigo, muy seriamente, de verdad, estoy muy arrepentido por todo lo que ha pasado, por eso quiero pedirte perdon amor, de verdad, quiero que sepas, que todo lo que hago es por nosotros, por nuestro futuro, por nuestra relación, pero a lo mejor deberia de empezar a hablar contigo mis planes, y no querer que todo sea sorpresa, porque al final se está viendo que estas cosas pocas veces salen bien, entonces amor, solo queria pedirte que me perdones de verdad, estoy muy arrepentido de lo que ha pasado estos dos dias de verdad, perdon amor.',
+    note: 'Te quiero muuchiiisiiiimooooo💗💗💗💗',
   },
   {
     day: 10,
