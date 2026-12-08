@@ -219,29 +219,100 @@
     modalBody.innerHTML = '';
 
     // Contenido principal
-    if (item.type === 'photo') {
-      renderPhotoDay(item);
+    if (item.type === 'letter') {
+      renderLetterDay(item);
+    } else {
+      if (item.type === 'photo') {
+        renderPhotoDay(item);
+      }
+
+      const textEl = document.createElement('p');
+      textEl.textContent = item.content;
+      modalBody.appendChild(textEl);
+
+      if (item.note) {
+        const noteEl = document.createElement('div');
+        noteEl.className = 'modal-note';
+        noteEl.textContent = item.note;
+        modalBody.appendChild(noteEl);
+      }
+
+      if (item.type === 'voucher') renderVoucherDay(item);
+      if (item.type === 'quiz') renderQuizDay(item);
+      if (item.type === 'scratch') renderScratchDay(item);
+      if (item.type === 'riddle') renderRiddleDay(item);
+      if (item.type === 'challenge') renderChallengeDay(item);
     }
+
+    modalBackdrop.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+
+  function renderLetterDay(item) {
+    const stage = document.createElement('div');
+    stage.className = 'letter-stage';
+
+    const envelopeWrap = document.createElement('div');
+    envelopeWrap.className = 'envelope-wrap';
+
+    const envelope = document.createElement('button');
+    envelope.type = 'button';
+    envelope.className = 'envelope';
+    envelope.setAttribute('aria-label', 'Abrir sobre de la carta');
+    envelope.innerHTML = `
+      <span class="envelope__back"></span>
+      <span class="envelope__sheet">
+        <span class="envelope__sheet-line"></span>
+        <span class="envelope__sheet-line envelope__sheet-line--short"></span>
+        <span class="envelope__sheet-heart">💗</span>
+      </span>
+      <span class="envelope__pocket"></span>
+      <span class="envelope__flap"></span>
+      <span class="envelope__seal" aria-hidden="true">💌</span>
+    `;
+
+    const hint = document.createElement('p');
+    hint.className = 'envelope__hint';
+    hint.textContent = 'Toca el sobre para abrir tu carta ✨';
+
+    envelopeWrap.appendChild(envelope);
+    envelopeWrap.appendChild(hint);
+
+    const paper = document.createElement('div');
+    paper.className = 'letter-paper';
+    paper.hidden = true;
 
     const textEl = document.createElement('p');
     textEl.textContent = item.content;
-    modalBody.appendChild(textEl);
+    paper.appendChild(textEl);
 
     if (item.note) {
       const noteEl = document.createElement('div');
       noteEl.className = 'modal-note';
       noteEl.textContent = item.note;
-      modalBody.appendChild(noteEl);
+      paper.appendChild(noteEl);
     }
 
-    if (item.type === 'voucher') renderVoucherDay(item);
-    if (item.type === 'quiz') renderQuizDay(item);
-    if (item.type === 'scratch') renderScratchDay(item);
-    if (item.type === 'riddle') renderRiddleDay(item);
-    if (item.type === 'challenge') renderChallengeDay(item);
+    let opened = false;
+    envelope.addEventListener('click', () => {
+      if (opened) return;
+      opened = true;
+      envelope.classList.add('envelope--open');
+      hint.style.opacity = '0';
 
-    modalBackdrop.hidden = false;
-    document.body.style.overflow = 'hidden';
+      setTimeout(() => {
+        envelopeWrap.classList.add('envelope-wrap--leaving');
+        setTimeout(() => {
+          envelopeWrap.hidden = true;
+          paper.hidden = false;
+          paper.classList.add('letter-paper--reveal');
+        }, 320);
+      }, 780);
+    });
+
+    stage.appendChild(envelopeWrap);
+    stage.appendChild(paper);
+    modalBody.appendChild(stage);
   }
 
   function renderPhotoDay(item) {
