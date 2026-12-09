@@ -6,6 +6,7 @@
     opened: `advent_opened_${config.year}`,
     redeemed: `advent_redeemed_${config.year}`,
     challenges: `advent_challenges_${config.year}`,
+    zombies: `advent_zombies_${config.year}`,
   };
 
   const urlParams = new URLSearchParams(window.location.search);
@@ -15,6 +16,7 @@
   const progressEl = document.getElementById('progress-text');
   const countdownEl = document.getElementById('countdown-pill');
   const modalBackdrop = document.getElementById('day-modal');
+  const modalCard = modalBackdrop.querySelector('.modal-card');
   const modalCloseBtn = document.getElementById('modal-close-btn');
   const modalDayLabel = document.getElementById('modal-day-label');
   const modalTitle = document.getElementById('modal-title');
@@ -106,6 +108,8 @@
   const openedDays = loadSet(STORAGE_KEYS.opened);
   const redeemedVouchers = loadSet(STORAGE_KEYS.redeemed);
   const completedChallenges = loadSet(STORAGE_KEYS.challenges);
+  const completedZombies = loadSet(STORAGE_KEYS.zombies);
+  let activeModalCleanup = null;
 
   let toastTimer = null;
   function showToast(message) {
@@ -209,7 +213,16 @@
     progressEl.textContent = `${openedDays.size} de 24 abiertos`;
   }
 
+  function cleanupActiveModal() {
+    if (typeof activeModalCleanup === 'function') {
+      activeModalCleanup();
+      activeModalCleanup = null;
+    }
+    modalCard.classList.remove('modal-card--game');
+  }
+
   function openDayModal(item) {
+    cleanupActiveModal();
     openedDays.add(item.day);
     saveSet(STORAGE_KEYS.opened, openedDays);
     renderGrid();
@@ -219,7 +232,9 @@
     modalBody.innerHTML = '';
 
     // Contenido principal
-    if (item.type === 'letter') {
+    if (item.type === 'zombies') {
+      renderZombiesDay(item, false);
+    } else if (item.type === 'letter') {
       renderLetterDay(item);
     } else {
       if (item.type === 'photo') {
@@ -246,6 +261,63 @@
 
     modalBackdrop.hidden = false;
     document.body.style.overflow = 'hidden';
+  }
+
+  function renderZombiesDay(item, forcePlay) {
+    cleanupActiveModal();
+    modalBody.innerHTML = '';
+
+    const isUnlocked = completedZombies.has(item.day) && !forcePlay;
+    if (isUnlocked) {
+      modalTitle.textContent = item.title;
+      if (item.imageUrl) {
+        renderPhotoDay(item);
+      }
+      const textEl = document.createElement('p');
+      textEl.textContent = item.content;
+      modalBody.appendChild(textEl);
+
+      if (item.note) {
+        const noteEl = document.createElement('div');
+        noteEl.className = 'modal-note';
+        noteEl.textContent = item.note;
+        modalBody.appendChild(noteEl);
+      }
+
+      const replayWrap = document.createElement('div');
+      replayWrap.style.marginTop = '1.25rem';
+      const replayBtn = document.createElement('button');
+      replayBtn.type = 'button';
+      replayBtn.className = 'text-btn';
+      replayBtn.style.color = '#9e2a34';
+      replayBtn.style.fontWeight = '600';
+      replayBtn.textContent = '🧟 Volver a jugar al Modo Zombis';
+      replayBtn.addEventListener('click', () => {
+        renderZombiesDay(item, true);
+      });
+      replayWrap.appendChild(replayBtn);
+      modalBody.appendChild(replayWrap);
+      return;
+    }
+
+    modalCard.classList.add('modal-card--game');
+    modalTitle.textContent = item.missionTitle || 'Misión Secreta · Modo Zombis 🧟';
+
+    const gameHost = document.createElement('div');
+    gameHost.className = 'zombies-host';
+    modalBody.appendChild(gameHost);
+
+    if (typeof window.mountZombiesGame === 'function') {
+      activeModalCleanup = window.mountZombiesGame(gameHost, {
+        targetRound: item.targetRound || 10,
+        onWin: () => {
+          completedZombies.add(item.day);
+          saveSet(STORAGE_KEYS.zombies, completedZombies);
+          showToast('¡Sorpresa del Día 10 desbloqueada amorchitooo! 💗');
+          renderZombiesDay(item, false);
+        },
+      });
+    }
   }
 
   function renderLetterDay(item) {
@@ -554,6 +626,7 @@
   }
 
   function closeModal() {
+    cleanupActiveModal();
     modalBackdrop.hidden = true;
     document.body.style.overflow = '';
   }
@@ -571,9 +644,11 @@
     openedDays.clear();
     redeemedVouchers.clear();
     completedChallenges.clear();
+    completedZombies.clear();
     localStorage.removeItem(STORAGE_KEYS.opened);
     localStorage.removeItem(STORAGE_KEYS.redeemed);
     localStorage.removeItem(STORAGE_KEYS.challenges);
+    localStorage.removeItem(STORAGE_KEYS.zombies);
     renderGrid();
     showToast('Progreso reiniciado');
   });

@@ -130,13 +130,16 @@ window.ADVENT_DAYS = [
   },
   {
     day: 10,
-    icon: '📸',
-    type: 'photo',
+    icon: '🧟',
+    type: 'zombies',
+    targetRound: 5,
+    missionTitle: 'Misión Secreta · Modo Zombis 🧟',
     title: '¡Felices 1 año y 7 meses, amoooor!',
     imageUrl: 'assets/fotos/dia-10.jpg',
     caption: '19 meses ya contigooo, qué barbaridad 💗💗💗',
     content:
       'Madre mía amorchitooo, 10 de diciembre ya… ¡1 año y 7 meses juntos! Ya no queda nada para los dos años eh. Te lo digo de verdad, estos meses contigo han sido los mejores de mi vida. Hemos reído muchísimo, hemos superado tonterías y cada día me gustas más. Ojalá seguir sumando meses y años así para siempre contigooo.',
+    note: 'Vas a flipar con la sorpresa que te voy a dar en persona jejej',
   },
   {
     day: 11,
