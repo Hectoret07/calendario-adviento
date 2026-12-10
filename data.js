@@ -162,7 +162,7 @@ window.ADVENT_DAYS = [
   },
   {
     day: 11,
-    icon: '🔥',
+    icon: '👙',
     type: 'challenge',
     title: 'Reto: Desnudos en el Brosquil',
     content:
