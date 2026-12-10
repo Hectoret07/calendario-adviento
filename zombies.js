@@ -174,6 +174,21 @@
           setTimeout(() => playTone(f, f * 1.02, 0.28, 'sine', 0.09), idx * 120);
         });
       },
+      bonusStart: () => {
+        [440, 554, 659, 880].forEach((f, idx) => {
+          setTimeout(() => playTone(f, f * 1.03, 0.26, 'sine', 0.085), idx * 95);
+        });
+      },
+      heart: (combo) => {
+        const notes = [523, 587, 659, 784, 880, 988, 1046, 1175];
+        const f = notes[Math.min(notes.length - 1, Math.max(0, combo || 0))];
+        playTone(f, f * 1.12, 0.14, 'sine', 0.075);
+      },
+      photo: () => {
+        [587, 784, 1046, 1318].forEach((f, idx) => {
+          setTimeout(() => playTone(f, f * 1.02, 0.2, 'triangle', 0.08), idx * 65);
+        });
+      },
       destroy: () => {
         if (ctx) {
           ctx.close().catch(() => {});
@@ -183,9 +198,73 @@
     };
   }
 
+  function drawHeartShape(ctx, x, y, size) {
+    const topCurveHeight = size * 0.3;
+    ctx.beginPath();
+    ctx.moveTo(x, y + topCurveHeight);
+    ctx.bezierCurveTo(x, y, x - size / 2, y, x - size / 2, y + topCurveHeight);
+    ctx.bezierCurveTo(
+      x - size / 2,
+      y + (size + topCurveHeight) / 2,
+      x,
+      y + (size + topCurveHeight) * 0.78,
+      x,
+      y + size
+    );
+    ctx.bezierCurveTo(
+      x,
+      y + (size + topCurveHeight) * 0.78,
+      x + size / 2,
+      y + (size + topCurveHeight) / 2,
+      x + size / 2,
+      y + topCurveHeight
+    );
+    ctx.bezierCurveTo(x + size / 2, y, x, y, x, y + topCurveHeight);
+    ctx.closePath();
+  }
+
+  function drawImageCover(ctx, img, x, y, w, h) {
+    const iw = img.naturalWidth || img.width;
+    const ih = img.naturalHeight || img.height;
+    if (!iw || !ih) return false;
+    const imgRatio = iw / ih;
+    const boxRatio = w / h;
+    let sx = 0;
+    let sy = 0;
+    let sw = iw;
+    let sh = ih;
+    if (imgRatio > boxRatio) {
+      sw = ih * boxRatio;
+      sx = (iw - sw) / 2;
+    } else {
+      sh = iw / boxRatio;
+      sy = (ih - sh) / 2;
+    }
+    ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+    return true;
+  }
+
   window.mountZombiesGame = function mountZombiesGame(container, options) {
     const targetRound = (options && options.targetRound) || 5;
+    const isPreview = Boolean(options && options.isPreview);
     const onWin = (options && options.onWin) || (() => {});
+
+    // Preload bonus photos (deduplicated by src)
+    const rawBonusPhotos = options && Array.isArray(options.bonusPhotos) ? options.bonusPhotos : [];
+    const seenSrc = new Set();
+    const bonusPhotoAssets = [];
+    for (const p of rawBonusPhotos) {
+      if (!p || !p.src || seenSrc.has(p.src)) continue;
+      seenSrc.add(p.src);
+      const img = new Image();
+      img.src = p.src;
+      bonusPhotoAssets.push({
+        id: bonusPhotoAssets.length,
+        src: p.src,
+        caption: p.caption || 'Recuerdo nuestro 💗',
+        img,
+      });
+    }
 
     const W = 960;
     const H = 600;
@@ -269,10 +348,17 @@
       <div class="zmb-root ${isTouchDevice ? 'zmb-root--touch' : ''}">
         <div class="zmb-topbar">
           <div class="zmb-topbar__left">
-            <span class="zmb-badge">BLACK OPS III · ZOMBIS</span>
-            <span class="zmb-goal">Objetivo: Superar ${targetRound} rondas</span>
+            <span class="zmb-badge" id="zmb-badge">BLACK OPS III · ZOMBIS</span>
+            <span class="zmb-goal" id="zmb-goal">Objetivo: Superar ${targetRound} rondas</span>
           </div>
           <div class="zmb-topbar__actions">
+            ${
+              isPreview
+                ? `<button type="button" class="zmb-chip-btn zmb-chip-btn--preview" id="zmb-skip-bonus-btn" title="Solo visible en ?preview=1: saltar directo a la Ronda Bonus">
+              ⏭️ Ir a Ronda Bonus
+            </button>`
+                : ''
+            }
             <button type="button" class="zmb-chip-btn" id="zmb-toggle-touch" title="Mostrar/ocultar controles táctiles">
               🎮 Controles táctiles
             </button>
@@ -285,13 +371,22 @@
         <div class="zmb-arena-wrap" id="zmb-arena-wrap">
           <canvas class="zmb-canvas" id="zmb-canvas" width="${W}" height="${H}"></canvas>
 
+          <!-- Toast polaroid al recoger una foto en la ronda bonus -->
+          <div class="zmb-photo-toast" id="zmb-photo-toast" hidden aria-live="polite">
+            <div class="zmb-photo-toast__frame">
+              <img class="zmb-photo-toast__img" id="zmb-photo-toast-img" src="" alt="" />
+              <div class="zmb-photo-toast__caption" id="zmb-photo-toast-caption"></div>
+            </div>
+            <div class="zmb-photo-toast__badge" id="zmb-photo-toast-badge">📸 ¡Recuerdo recogido!</div>
+          </div>
+
           <!-- Overlay inicial -->
           <div class="zmb-overlay" id="zmb-start-overlay">
             <div class="zmb-overlay__card">
               <div class="zmb-overlay__tag">MISIÓN SECRETA · DÍA 10</div>
               <h3 class="zmb-overlay__title">SUPERA LAS ${targetRound} RONDAS</h3>
               <p class="zmb-overlay__desc">
-                Aguanta las oleadas de zombis para desbloquear la sorpresa de nuestro 10 de diciembre amooorchitoooo, 1 año y 7 meseees
+                Aguanta las oleadas de zombis para desbloquear la ronda bonus y la sorpresa de nuestro 10 de diciembre amooorchitoooo, 1 año y 7 meseees
               </p>
               <div class="zmb-controls-grid">
                 <div class="zmb-controls-box">
@@ -310,7 +405,14 @@
               <div class="zmb-tips">
                 💡 Usa puntos en la <strong>Caja Misteriosa (650)</strong> para sacar la <strong>Ray Gun</strong>, y compra <strong>Jugger-Nog (900)</strong> para aguantar 5 golpes.
               </div>
-              <button type="button" class="zmb-play-btn" id="zmb-start-btn">▶ EMPEZAR PARTIDA</button>
+              <div class="zmb-overlay__actions">
+                <button type="button" class="zmb-play-btn" id="zmb-start-btn">▶ EMPEZAR PARTIDA</button>
+                ${
+                  isPreview
+                    ? '<button type="button" class="zmb-play-btn zmb-play-btn--bonus" id="zmb-preview-bonus-btn">💗 PROBAR RONDA BONUS</button>'
+                    : ''
+                }
+              </div>
             </div>
           </div>
 
@@ -324,17 +426,42 @@
             </div>
           </div>
 
+          <!-- Overlay Intro Ronda Bonus -->
+          <div class="zmb-overlay" id="zmb-bonus-intro-overlay" hidden>
+            <div class="zmb-overlay__card zmb-overlay__card--bonus">
+              <div class="zmb-overlay__tag">✨ ¡ZOMBIS DERROTADOS! · RONDA BONUS ✨</div>
+              <h3 class="zmb-overlay__title">💗 RECOLECCIÓN DE RECUERDOS</h3>
+              <p class="zmb-overlay__desc" id="zmb-bonus-intro-desc">
+                ¡Brutal amorchitooo! Has arrasado con las ${targetRound} oleadas. Ahora el búnker se llena de amor: muévete para recoger todos los <strong>corazones 💗</strong> y <strong>nuestras fotos 📸</strong> antes de que acabe el tiempo.
+              </p>
+              <div class="zmb-tips zmb-tips--bonus">
+                💖 Pasa cerca de los corazones y polaroids para recogerlos · Pulsa <strong>Espacio / DASH</strong> para impulsarte y atraparlos más rápido.
+              </div>
+              <button type="button" class="zmb-play-btn zmb-play-btn--bonus" id="zmb-bonus-start-btn">
+                💗 EMPEZAR RONDA BONUS
+              </button>
+            </div>
+          </div>
+
           <!-- Overlay Victoria -->
           <div class="zmb-overlay" id="zmb-win-overlay" hidden>
             <div class="zmb-overlay__card zmb-overlay__card--win">
               <div class="zmb-overlay__tag">¡MISIÓN CUMPLIDA!</div>
-              <h3 class="zmb-overlay__title">🏆 ¡${targetRound} RONDAS SUPERADAS!</h3>
+              <h3 class="zmb-overlay__title">🏆 ¡SORPRESA DESBLOQUEADA!</h3>
               <p class="zmb-overlay__desc" id="zmb-win-stats">
-                ¡Brutal amorchitooo! Has arrasado con las ${targetRound} oleadas y has encontrado tu sorpresa del Día 10 💗
+                ¡Brutal amorchitooo! Has arrasado con las ${targetRound} oleadas y la ronda bonus 💗
               </p>
-              <button type="button" class="zmb-play-btn zmb-play-btn--gold" id="zmb-claim-btn">
-                🎁 ABRIR MI SORPRESA DEL DÍA 10
-              </button>
+              <div class="zmb-win-gallery" id="zmb-win-gallery" hidden></div>
+              <div class="zmb-overlay__actions">
+                <button type="button" class="zmb-play-btn zmb-play-btn--gold" id="zmb-claim-btn">
+                  🎁 ABRIR MI SORPRESA DEL DÍA 10
+                </button>
+                ${
+                  isPreview
+                    ? '<button type="button" class="zmb-play-btn zmb-play-btn--bonus" id="zmb-replay-bonus-btn">🔄 REPETIR BONUS</button>'
+                    : ''
+                }
+              </div>
             </div>
           </div>
         </div>
@@ -369,23 +496,39 @@
     `;
 
     const rootEl = container.querySelector('.zmb-root');
+    const badgeEl = container.querySelector('#zmb-badge');
+    const goalEl = container.querySelector('#zmb-goal');
     const canvas = container.querySelector('#zmb-canvas');
     const ctx = canvas.getContext('2d');
     const startOverlay = container.querySelector('#zmb-start-overlay');
     const gameOverOverlay = container.querySelector('#zmb-gameover-overlay');
     const gameOverStats = container.querySelector('#zmb-gameover-stats');
+    const bonusIntroOverlay = container.querySelector('#zmb-bonus-intro-overlay');
+    const bonusIntroDesc = container.querySelector('#zmb-bonus-intro-desc');
+    const bonusStartBtn = container.querySelector('#zmb-bonus-start-btn');
     const winOverlay = container.querySelector('#zmb-win-overlay');
     const winStats = container.querySelector('#zmb-win-stats');
+    const winGallery = container.querySelector('#zmb-win-gallery');
     const startBtn = container.querySelector('#zmb-start-btn');
     const retryBtn = container.querySelector('#zmb-retry-btn');
     const claimBtn = container.querySelector('#zmb-claim-btn');
     const muteBtn = container.querySelector('#zmb-mute-btn');
     const toggleTouchBtn = container.querySelector('#zmb-toggle-touch');
+    const skipBonusBtn = container.querySelector('#zmb-skip-bonus-btn');
+    const previewBonusBtn = container.querySelector('#zmb-preview-bonus-btn');
+    const replayBonusBtn = container.querySelector('#zmb-replay-bonus-btn');
+
+    const photoToast = container.querySelector('#zmb-photo-toast');
+    const photoToastImg = container.querySelector('#zmb-photo-toast-img');
+    const photoToastCaption = container.querySelector('#zmb-photo-toast-caption');
+    const photoToastBadge = container.querySelector('#zmb-photo-toast-badge');
 
     const joyZone = container.querySelector('#zmb-joy-zone');
     const joyKnob = container.querySelector('#zmb-joy-knob');
     const fireZone = container.querySelector('#zmb-fire-zone');
     const firePad = container.querySelector('#zmb-fire-pad');
+    const firePadIcon = firePad.querySelector('span');
+    const firePadLabel = firePad.querySelector('small');
     const btnReload = container.querySelector('#zmb-btn-reload');
     const btnDash = container.querySelector('#zmb-btn-dash');
     const btnUse = container.querySelector('#zmb-btn-use');
@@ -402,7 +545,7 @@
     });
 
     // Game state
-    let state = 'menu'; // menu | playing | gameover | won
+    let state = 'menu'; // menu | playing | bonus_intro | bonus | gameover | won
     let rafId = null;
     let lastTime = 0;
 
@@ -428,15 +571,75 @@
     let doublePointsTimer = 0;
     let screenShake = 0;
 
-    // Input state
-    const keys = {};
-    const mouse = { x: W / 2, y: H / 2, down: false, active: false };
-    const touchMove = { active: false, id: null, dx: 0, dy: 0, cx: 0, cy: 0 };
-    const touchFire = { active: false, id: null, dx: 0, dy: 0, cx: 0, cy: 0, manualAim: false };
+    // Bonus round state (hearts & couple photos collection)
+    const BONUS_DURATION = 26;
+    let bonusTimeLeft = BONUS_DURATION;
+    let bonusElapsed = 0;
+    let bonusHearts = [];
+    let bonusPhotoPickups = [];
+    let bonusPhotoQueue = [];
+    let collectedPhotos = [];
+    let bonusHeartsCollected = 0;
+    let bonusHeartSpawnTimer = 0;
+    let bonusPhotoSpawnTimer = 0;
+    let bonusCombo = 0;
+    let bonusComboTimer = 0;
+    let bonusRush = false;
+    let bonusSparkles = [];
+    let bonusTrailTimer = 0;
+    let skippedViaPreview = false;
+    let photoToastTimer = null;
 
-    function resetGame() {
+    function hidePhotoToast() {
+      if (photoToastTimer) {
+        clearTimeout(photoToastTimer);
+        photoToastTimer = null;
+      }
+      photoToast.hidden = true;
+      photoToast.classList.remove('zmb-photo-toast--visible');
+    }
+
+    function showPhotoToast(asset, count, total) {
+      if (photoToastTimer) {
+        clearTimeout(photoToastTimer);
+        photoToastTimer = null;
+      }
+      photoToastImg.src = asset.src;
+      photoToastImg.alt = asset.caption;
+      photoToastCaption.textContent = asset.caption;
+      photoToastBadge.textContent = `📸 Foto ${count} de ${total} · +500 pts`;
+      photoToast.hidden = false;
+      // Trigger reflow so animation replays cleanly
+      photoToast.classList.remove('zmb-photo-toast--visible');
+      void photoToast.offsetWidth;
+      photoToast.classList.add('zmb-photo-toast--visible');
+      photoToastTimer = setTimeout(() => {
+        photoToast.classList.remove('zmb-photo-toast--visible');
+        photoToastTimer = setTimeout(() => {
+          photoToast.hidden = true;
+          photoToastTimer = null;
+        }, 260);
+      }, 2500);
+    }
+
+    function setBonusChrome(active) {
+      rootEl.classList.toggle('zmb-root--bonus', active);
+      if (active) {
+        badgeEl.textContent = '✨ RONDA BONUS · RECUERDOS';
+        goalEl.textContent = 'Objetivo: Recoge corazones 💗 y nuestras fotos 📸';
+        firePadIcon.textContent = '⚡';
+        firePadLabel.textContent = 'IMPULSO';
+      } else {
+        badgeEl.textContent = 'BLACK OPS III · ZOMBIS';
+        goalEl.textContent = `Objetivo: Superar ${targetRound} rondas`;
+        firePadIcon.textContent = '🔥';
+        firePadLabel.textContent = 'DISPARAR';
+      }
+    }
+
+    function createStarterPlayer() {
       const starter = WEAPONS[0];
-      player = {
+      return {
         x: W / 2,
         y: H / 2 + 40,
         r: 17,
@@ -460,6 +663,18 @@
         hasJug: false,
         hasSpeed: false,
       };
+    }
+
+    // Input state
+    const keys = {};
+    const mouse = { x: W / 2, y: H / 2, down: false, active: false };
+    const touchMove = { active: false, id: null, dx: 0, dy: 0, cx: 0, cy: 0 };
+    const touchFire = { active: false, id: null, dx: 0, dy: 0, cx: 0, cy: 0, manualAim: false };
+
+    function resetGame() {
+      hidePhotoToast();
+      setBonusChrome(false);
+      player = createStarterPlayer();
       zombies = [];
       bullets = [];
       particles = [];
@@ -469,6 +684,7 @@
       round = 1;
       kills = 0;
       points = 600;
+      skippedViaPreview = false;
       instaKillTimer = 0;
       doublePointsTimer = 0;
       nukeFlash = 0;
@@ -478,16 +694,207 @@
       state = 'playing';
       startOverlay.hidden = true;
       gameOverOverlay.hidden = true;
+      bonusIntroOverlay.hidden = true;
       winOverlay.hidden = true;
+    }
+
+    function initBonusSparkles() {
+      bonusSparkles = Array.from({ length: 40 }, () => ({
+        x: 36 + Math.random() * (W - 72),
+        y: 36 + Math.random() * (H - 72),
+        vy: -14 - Math.random() * 24,
+        vx: (Math.random() - 0.5) * 12,
+        size: 1.5 + Math.random() * 3,
+        phase: Math.random() * Math.PI * 2,
+        color: Math.random() < 0.55 ? '#ff9ebb' : '#ffd86b',
+      }));
+    }
+
+    function findBonusSpawnPos(minDistFromPlayer, avoidList, minDistAvoid) {
+      const marginX = 76;
+      const marginY = 86;
+      for (let attempt = 0; attempt < 24; attempt++) {
+        const x = marginX + Math.random() * (W - marginX * 2);
+        const y = marginY + Math.random() * (H - marginY * 2);
+        if (player && Math.hypot(x - player.x, y - player.y) < (minDistFromPlayer || 110)) {
+          continue;
+        }
+        let tooClose = false;
+        if (avoidList) {
+          for (const other of avoidList) {
+            if (Math.hypot(x - other.x, y - other.y) < (minDistAvoid || 80)) {
+              tooClose = true;
+              break;
+            }
+          }
+        }
+        if (!tooClose) return { x, y };
+      }
+      return {
+        x: marginX + Math.random() * (W - marginX * 2),
+        y: marginY + Math.random() * (H - marginY * 2),
+      };
+    }
+
+    function spawnBonusHeart(x, y, forceKind) {
+      let kind = forceKind;
+      if (!kind) {
+        const r = Math.random();
+        kind = r < 0.16 ? 'gold' : r < 0.42 ? 'bright' : 'pink';
+      }
+      const pos = x !== undefined && y !== undefined ? { x, y } : findBonusSpawnPos(95, bonusHearts, 42);
+      bonusHearts.push({
+        x: pos.x,
+        y: pos.y,
+        kind,
+        value: kind === 'gold' ? 300 : kind === 'bright' ? 150 : 100,
+        size: kind === 'gold' ? 24 : kind === 'bright' ? 21 : 19,
+        color: kind === 'gold' ? '#ffd86b' : kind === 'bright' ? '#ff85c0' : '#ff4d7d',
+        glow: kind === 'gold' ? '#ffe58f' : '#ff6b9d',
+        bob: Math.random() * Math.PI * 2,
+        spawnScale: 0.05,
+        life: 16,
+      });
+    }
+
+    function spawnNextBonusPhoto() {
+      if (bonusPhotoQueue.length === 0) return;
+      const asset = bonusPhotoQueue.shift();
+      const pos = findBonusSpawnPos(140, bonusPhotoPickups, 150);
+      bonusPhotoPickups.push({
+        asset,
+        x: pos.x,
+        y: pos.y,
+        bob: Math.random() * Math.PI * 2,
+        tilt: (Math.random() - 0.5) * 0.22,
+        spawnScale: 0.05,
+      });
+      spawnParticles(pos.x, pos.y, '#ffd86b', 10, 95);
+    }
+
+    function enterBonusIntro(fromPreview) {
+      hidePhotoToast();
+      setBonusChrome(true);
+      skippedViaPreview = Boolean(fromPreview);
+      if (!player) {
+        player = createStarterPlayer();
+      }
+      zombies = [];
+      bullets = [];
+      powerups = [];
+      particles = [];
+      popups = [];
+      initBonusSparkles();
+
+      state = 'bonus_intro';
+      startOverlay.hidden = true;
+      gameOverOverlay.hidden = true;
+      winOverlay.hidden = true;
+
+      const totalPhotos = bonusPhotoAssets.length;
+      bonusIntroDesc.innerHTML = fromPreview
+        ? `Modo prueba activo: muévete por la arena para recoger <strong>corazones 💗</strong> y nuestras <strong>${totalPhotos} fotos 📸</strong> antes de que acabe el tiempo.`
+        : `¡Brutal amorchitooo! Has arrasado con las ${targetRound} oleadas (${kills} bajas). Ahora el búnker se llena de amor: recoge todos los <strong>corazones 💗</strong> y nuestras <strong>${totalPhotos} fotos 📸</strong> antes de que acabe el tiempo.`;
+      bonusIntroOverlay.hidden = false;
+      sfx.bonusStart();
+    }
+
+    function startBonusRound() {
+      hidePhotoToast();
+      setBonusChrome(true);
+      if (!player) {
+        player = createStarterPlayer();
+      }
+      player.x = W / 2;
+      player.y = H / 2;
+      player.hp = player.maxHp;
+      player.dashTimer = 0;
+      player.dashCooldown = 0;
+      player.reloading = false;
+
+      zombies = [];
+      bullets = [];
+      powerups = [];
+      particles = [];
+      popups = [];
+
+      bonusTimeLeft = BONUS_DURATION;
+      bonusElapsed = 0;
+      bonusHearts = [];
+      bonusPhotoPickups = [];
+      bonusPhotoQueue = [...bonusPhotoAssets];
+      collectedPhotos = [];
+      bonusHeartsCollected = 0;
+      bonusHeartSpawnTimer = 0.25;
+      bonusPhotoSpawnTimer = 0;
+      bonusCombo = 0;
+      bonusComboTimer = 0;
+      bonusRush = false;
+      bonusTrailTimer = 0;
+      initBonusSparkles();
+
+      // Initial ring of hearts around the player
+      const ringCount = 10;
+      for (let i = 0; i < ringCount; i++) {
+        const a = (i / ringCount) * Math.PI * 2;
+        const rx = W / 2 + Math.cos(a) * 195;
+        const ry = H / 2 + Math.sin(a) * 145;
+        spawnBonusHeart(rx, ry, i % 3 === 0 ? 'gold' : 'pink');
+      }
+
+      // Spawn first 2 photo polaroids immediately
+      spawnNextBonusPhoto();
+      spawnNextBonusPhoto();
+
+      bannerText = '💗 ¡RONDA BONUS! 💗';
+      bannerTimer = 2.0;
+      showSubBanner('¡Recoge todos los corazones y nuestras fotos! 📸✨');
+      sfx.bonusStart();
+
+      state = 'bonus';
+      startOverlay.hidden = true;
+      gameOverOverlay.hidden = true;
+      bonusIntroOverlay.hidden = true;
+      winOverlay.hidden = true;
+    }
+
+    function finishBonusRound() {
+      hidePhotoToast();
+      state = 'won';
+      sfx.win();
+
+      const totalPhotos = bonusPhotoAssets.length;
+      const zombiePart = skippedViaPreview
+        ? '¡Ronda bonus completada!'
+        : `¡Brutal amorchitooo! Superaste las ${targetRound} rondas (${kills} zombis) y la ronda bonus.`;
+      winStats.textContent = `${zombiePart} Recogiste ${bonusHeartsCollected} corazones 💗, ${collectedPhotos.length}/${totalPhotos} fotos nuestras 📸 y ${points} pts.`;
+
+      winGallery.innerHTML = '';
+      if (collectedPhotos.length > 0) {
+        collectedPhotos.forEach((asset) => {
+          const item = document.createElement('figure');
+          item.className = 'zmb-win-polaroid';
+          const img = document.createElement('img');
+          img.src = asset.src;
+          img.alt = asset.caption;
+          const cap = document.createElement('figcaption');
+          cap.textContent = asset.caption;
+          item.appendChild(img);
+          item.appendChild(cap);
+          winGallery.appendChild(item);
+        });
+        winGallery.hidden = false;
+      } else {
+        winGallery.hidden = true;
+      }
+
+      winOverlay.hidden = false;
     }
 
     function startRound(r) {
       round = r;
       if (round > targetRound) {
-        state = 'won';
-        sfx.win();
-        winStats.textContent = `¡Brutal amorchitooo! Superaste las ${targetRound} rondas con ${kills} bajas y ${points} pts. Tu sorpresa del Día 10 ya está desbloqueada 💗`;
-        winOverlay.hidden = false;
+        enterBonusIntro(false);
         return;
       }
       zombiesToSpawn = 4 + r * 4; // R1: 8, R2: 12, R3: 16, R4: 20, R5: 24
@@ -658,7 +1065,7 @@
     }
 
     function triggerDash() {
-      if (state !== 'playing' || !player) return;
+      if ((state !== 'playing' && state !== 'bonus') || !player) return;
       if (player.dashCooldown > 0) return;
       let dx = 0;
       let dy = 0;
@@ -678,11 +1085,13 @@
         dx = Math.cos(player.angle);
         dy = Math.sin(player.angle);
       }
-      player.dashVx = dx * 560;
-      player.dashVy = dy * 560;
-      player.dashTimer = 0.16;
-      player.dashCooldown = 1.65;
-      spawnParticles(player.x, player.y, '#9be7ff', 8, 90);
+      const isBonus = state === 'bonus';
+      const dashSpeed = isBonus ? 640 : 560;
+      player.dashVx = dx * dashSpeed;
+      player.dashVy = dy * dashSpeed;
+      player.dashTimer = isBonus ? 0.18 : 0.16;
+      player.dashCooldown = isBonus ? 0.95 : 1.65;
+      spawnParticles(player.x, player.y, isBonus ? '#ff85c0' : '#9be7ff', isBonus ? 12 : 8, 110);
     }
 
     function fireWeapon() {
@@ -781,7 +1190,232 @@
       maybeDropPowerup(z.x, z.y);
     }
 
+    function updateBonus(dt) {
+      bonusElapsed += dt;
+      if (bannerTimer > 0) bannerTimer -= dt;
+      if (subBannerTimer > 0) subBannerTimer -= dt;
+      if (screenShake > 0) screenShake = Math.max(0, screenShake - dt * 22);
+      if (bonusComboTimer > 0) {
+        bonusComboTimer -= dt;
+        if (bonusComboTimer <= 0) bonusCombo = 0;
+      }
+
+      // Ambient sparkles drift
+      for (const sp of bonusSparkles) {
+        sp.y += sp.vy * dt;
+        sp.x += sp.vx * dt;
+        sp.phase += dt * 3;
+        if (sp.y < 24) {
+          sp.y = H - 28;
+          sp.x = 36 + Math.random() * (W - 72);
+        }
+        if (sp.x < 28) sp.x = W - 28;
+        if (sp.x > W - 28) sp.x = 28;
+      }
+
+      if (state !== 'bonus') return;
+
+      // Countdown timer
+      bonusTimeLeft = Math.max(0, bonusTimeLeft - dt);
+      if (!bonusRush && bonusTimeLeft <= 5.2) {
+        bonusRush = true;
+        showSubBanner('✨ ¡ÚLTIMOS 5 SEGUNDOS! ¡LLUVIA DE CORAZONES! 💗');
+      }
+      if (bonusTimeLeft <= 0) {
+        finishBonusRound();
+        return;
+      }
+
+      // Player timers & movement (faster & obstacle-free in bonus round)
+      if (player.dashCooldown > 0) player.dashCooldown = Math.max(0, player.dashCooldown - dt);
+
+      let moved = false;
+      if (player.dashTimer > 0) {
+        player.dashTimer -= dt;
+        player.x += player.dashVx * dt;
+        player.y += player.dashVy * dt;
+        moved = true;
+      } else {
+        let mx = 0;
+        let my = 0;
+        if (keys['KeyW'] || keys['ArrowUp']) my -= 1;
+        if (keys['KeyS'] || keys['ArrowDown']) my += 1;
+        if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
+        if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
+        if (touchMove.active) {
+          mx += touchMove.dx;
+          my += touchMove.dy;
+        }
+        const len = Math.hypot(mx, my);
+        if (len > 0.01) {
+          const scale = len > 1 ? 1 / len : 1;
+          const bonusSpeed = 280;
+          player.x += mx * scale * bonusSpeed * dt;
+          player.y += my * scale * bonusSpeed * dt;
+          player.angle = Math.atan2(my, mx);
+          moved = true;
+        }
+      }
+
+      // Keep inside open bonus arena (no pillars)
+      const margin = 30;
+      player.x = Math.max(margin + player.r, Math.min(W - margin - player.r, player.x));
+      player.y = Math.max(margin + player.r, Math.min(H - margin - player.r, player.y));
+
+      // Subtle sparkle trail while moving
+      bonusTrailTimer -= dt;
+      if (moved && bonusTrailTimer <= 0) {
+        bonusTrailTimer = player.dashTimer > 0 ? 0.02 : 0.065;
+        particles.push({
+          x: player.x + (Math.random() - 0.5) * 10,
+          y: player.y + (Math.random() - 0.5) * 10,
+          vx: (Math.random() - 0.5) * 24,
+          vy: (Math.random() - 0.5) * 24,
+          r: player.dashTimer > 0 ? 3.5 : 2.3,
+          color: Math.random() < 0.5 ? '#ff85c0' : '#ffd86b',
+          life: 0.36,
+          maxLife: 0.36,
+        });
+      }
+
+      // Spawn hearts continuously (faster during final heart rush)
+      bonusHeartSpawnTimer -= dt;
+      const maxHearts = bonusRush ? 26 : 15;
+      const heartInterval = bonusRush ? 0.18 : 0.48;
+      if (bonusHeartSpawnTimer <= 0 && bonusHearts.length < maxHearts) {
+        spawnBonusHeart(undefined, undefined, bonusRush && Math.random() < 0.35 ? 'gold' : undefined);
+        bonusHeartSpawnTimer = heartInterval;
+      }
+
+      // Keep up to 2 photo polaroids on arena while queue has remaining photos
+      if (bonusPhotoPickups.length < 2 && bonusPhotoQueue.length > 0) {
+        bonusPhotoSpawnTimer -= dt;
+        if (bonusPhotoSpawnTimer <= 0) {
+          spawnNextBonusPhoto();
+          bonusPhotoSpawnTimer = 0.35;
+        }
+      }
+
+      // Update & collect hearts (with juicy magnetic pull!)
+      const magnetRadius = player.dashTimer > 0 ? 145 : 95;
+      for (let i = bonusHearts.length - 1; i >= 0; i--) {
+        const h = bonusHearts[i];
+        h.bob += dt * 4.5;
+        h.life -= dt;
+        if (h.spawnScale < 1) {
+          h.spawnScale = Math.min(1, h.spawnScale + dt * 4.5);
+        }
+
+        const dx = player.x - h.x;
+        const dy = player.y - h.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        if (dist < magnetRadius) {
+          const pull = (1 - dist / magnetRadius) * 420 + 140;
+          h.x += (dx / dist) * pull * dt;
+          h.y += (dy / dist) * pull * dt;
+        }
+
+        if (dist < player.r + 18) {
+          bonusHearts.splice(i, 1);
+          bonusHeartsCollected += 1;
+          bonusCombo = Math.min(7, bonusCombo + 1);
+          bonusComboTimer = 1.6;
+          points += h.value;
+          sfx.heart(bonusCombo - 1);
+          spawnParticles(h.x, h.y, h.color, h.kind === 'gold' ? 14 : 9, 130);
+          popups.push({
+            text: `+${h.value} 💗`,
+            x: h.x,
+            y: h.y - 8,
+            vy: -44,
+            life: 0.78,
+            color: h.kind === 'gold' ? '#ffe58f' : '#ff9ebb',
+          });
+          continue;
+        }
+
+        if (h.life <= 0) {
+          bonusHearts.splice(i, 1);
+        }
+      }
+
+      // Update & collect photo polaroids
+      for (let i = bonusPhotoPickups.length - 1; i >= 0; i--) {
+        const pp = bonusPhotoPickups[i];
+        pp.bob += dt * 3.2;
+        if (pp.spawnScale < 1) {
+          pp.spawnScale = Math.min(1, pp.spawnScale + dt * 3.8);
+        }
+
+        const dx = player.x - pp.x;
+        const dy = player.y - pp.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        if (dist < 105) {
+          const pull = (1 - dist / 105) * 240 + 80;
+          pp.x += (dx / dist) * pull * dt;
+          pp.y += (dy / dist) * pull * dt;
+        }
+
+        if (dist < player.r + 32) {
+          bonusPhotoPickups.splice(i, 1);
+          collectedPhotos.push(pp.asset);
+          points += 500;
+          sfx.photo();
+          screenShake = 3.5;
+          spawnParticles(pp.x, pp.y, '#ffd86b', 18, 165);
+          spawnParticles(pp.x, pp.y, '#ff85c0', 12, 130);
+          popups.push({
+            text: '+500 📸',
+            x: pp.x,
+            y: pp.y - 16,
+            vy: -46,
+            life: 0.95,
+            color: '#ffd86b',
+          });
+          showPhotoToast(pp.asset, collectedPhotos.length, bonusPhotoAssets.length);
+          bonusPhotoSpawnTimer = 0.25;
+
+          // If all photos collected, celebrate with a 5s final golden heart rush!
+          if (
+            bonusPhotoAssets.length > 0 &&
+            collectedPhotos.length >= bonusPhotoAssets.length
+          ) {
+            bonusRush = true;
+            if (bonusTimeLeft > 5.5) {
+              bonusTimeLeft = 5.5;
+            }
+            showSubBanner('💖 ¡TODAS LAS FOTOS RECOGIDAS! ¡LLUVIA FINAL DE CORAZONES! ✨');
+            for (let k = 0; k < 10; k++) {
+              spawnBonusHeart(undefined, undefined, k % 2 === 0 ? 'gold' : 'bright');
+            }
+          }
+        }
+      }
+
+      // Update particles & popups
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.vx *= 0.92;
+        pt.vy *= 0.92;
+        pt.life -= dt;
+        if (pt.life <= 0) particles.splice(i, 1);
+      }
+
+      for (let i = popups.length - 1; i >= 0; i--) {
+        const pop = popups[i];
+        pop.y += pop.vy * dt;
+        pop.life -= dt;
+        if (pop.life <= 0) popups.splice(i, 1);
+      }
+    }
+
     function update(dt) {
+      if (state === 'bonus' || state === 'bonus_intro') {
+        updateBonus(dt);
+        return;
+      }
       if (state !== 'playing') return;
 
       if (bannerTimer > 0) bannerTimer -= dt;
@@ -1049,7 +1683,303 @@
       }
     }
 
+    function drawBonus() {
+      ctx.save();
+      if (screenShake > 0.2) {
+        ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
+      }
+
+      // Romantic velvet-plum background gradient
+      const bg = ctx.createRadialGradient(W / 2, H / 2, 40, W / 2, H / 2, W * 0.68);
+      bg.addColorStop(0, '#361428');
+      bg.addColorStop(0.55, '#220d1c');
+      bg.addColorStop(1, '#140812');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle rose-gold floor tiles
+      ctx.strokeStyle = 'rgba(255, 190, 215, 0.05)';
+      ctx.lineWidth = 1;
+      for (let x = 28; x < W - 28; x += 48) {
+        ctx.beginPath();
+        ctx.moveTo(x, 28);
+        ctx.lineTo(x, H - 28);
+        ctx.stroke();
+      }
+      for (let y = 28; y < H - 28; y += 48) {
+        ctx.beginPath();
+        ctx.moveTo(28, y);
+        ctx.lineTo(W - 28, y);
+        ctx.stroke();
+      }
+
+      // Subtle decorative heart watermark in center
+      ctx.save();
+      ctx.translate(W / 2, H / 2);
+      const centerPulse = 1 + Math.sin(bonusElapsed * 2.2) * 0.04;
+      ctx.scale(centerPulse, centerPulse);
+      ctx.fillStyle = 'rgba(255, 110, 158, 0.07)';
+      drawHeartShape(ctx, 0, -90, 180);
+      ctx.fill();
+      ctx.restore();
+
+      // Glowing rose-gold outer walls
+      ctx.strokeStyle = '#4e1d36';
+      ctx.lineWidth = 26;
+      ctx.strokeRect(13, 13, W - 26, H - 26);
+      ctx.save();
+      ctx.shadowColor = '#ff85c0';
+      ctx.shadowBlur = 14;
+      ctx.strokeStyle = 'rgba(255, 200, 140, 0.6)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(27, 27, W - 54, H - 54);
+      ctx.restore();
+
+      // Ambient drifting sparkles
+      for (const sp of bonusSparkles) {
+        const alpha = 0.25 + (Math.sin(sp.phase) * 0.5 + 0.5) * 0.5;
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = sp.color;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // Collectible hearts
+      for (const h of bonusHearts) {
+        const bobY = Math.sin(h.bob) * 4;
+        const pulse = (1 + Math.sin(h.bob * 1.4) * 0.1) * h.spawnScale;
+        ctx.save();
+        ctx.translate(h.x, h.y + bobY);
+        ctx.scale(pulse, pulse);
+
+        // Outer soft halo
+        ctx.shadowColor = h.glow;
+        ctx.shadowBlur = h.kind === 'gold' ? 20 : 14;
+        ctx.fillStyle = h.color;
+        drawHeartShape(ctx, 0, -h.size / 2, h.size);
+        ctx.fill();
+
+        // Highlight shine on heart
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+        ctx.beginPath();
+        ctx.arc(-h.size * 0.18, -h.size * 0.14, h.size * 0.13, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Collectible Photo Polaroids
+      for (const pp of bonusPhotoPickups) {
+        const bobY = Math.sin(pp.bob) * 5;
+        const rot = pp.tilt + Math.sin(pp.bob * 0.8) * 0.06;
+        const sc = pp.spawnScale * (1 + Math.sin(pp.bob * 1.3) * 0.05);
+        const cardW = 58;
+        const cardH = 68;
+        const imgPad = 5;
+        const imgSize = cardW - imgPad * 2;
+
+        ctx.save();
+        ctx.translate(pp.x, pp.y + bobY);
+
+        // Pulsing beacon ring behind Polaroid so it stands out
+        const ringR = 42 + Math.sin(pp.bob * 1.8) * 5;
+        ctx.strokeStyle = 'rgba(255, 216, 107, 0.55)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, ringR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.rotate(rot);
+        ctx.scale(sc, sc);
+
+        // White polaroid frame with warm glow
+        ctx.shadowColor = '#ffd86b';
+        ctx.shadowBlur = 22;
+        ctx.fillStyle = '#fffdf7';
+        ctx.fillRect(-cardW / 2, -cardH / 2, cardW, cardH);
+        ctx.shadowBlur = 0;
+
+        ctx.strokeStyle = 'rgba(230, 184, 101, 0.85)';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(-cardW / 2, -cardH / 2, cardW, cardH);
+
+        // Photo content inside Polaroid
+        const imgX = -cardW / 2 + imgPad;
+        const imgY = -cardH / 2 + imgPad;
+        ctx.fillStyle = '#3a1a2a';
+        ctx.fillRect(imgX, imgY, imgSize, imgSize);
+
+        if (pp.asset.img && pp.asset.img.complete && pp.asset.img.naturalWidth > 0) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(imgX, imgY, imgSize, imgSize);
+          ctx.clip();
+          drawImageCover(ctx, pp.asset.img, imgX, imgY, imgSize, imgSize);
+          ctx.restore();
+        } else {
+          ctx.fillStyle = '#ffd86b';
+          ctx.font = '700 20px "Plus Jakarta Sans", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('📸', 0, imgY + imgSize / 2);
+        }
+
+        // Mini heart accent at bottom chin of Polaroid
+        ctx.fillStyle = '#e04f7b';
+        drawHeartShape(ctx, 0, cardH / 2 - 12, 8);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      // Player (romantic collector mode: aura + heart emblem, no gun)
+      if (player) {
+        ctx.save();
+        ctx.translate(player.x, player.y);
+
+        // Soft magnet ring
+        ctx.strokeStyle =
+          player.dashTimer > 0 ? 'rgba(255, 216, 107, 0.55)' : 'rgba(255, 158, 187, 0.28)';
+        ctx.lineWidth = player.dashTimer > 0 ? 2.5 : 1.5;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.arc(0, 0, player.dashTimer > 0 ? 44 : 34, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Survivor circle in rose-gold glow
+        ctx.shadowColor = '#ff85c0';
+        ctx.shadowBlur = 16;
+        ctx.fillStyle = '#c23b68';
+        ctx.beginPath();
+        ctx.arc(0, 0, player.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffd86b';
+        ctx.lineWidth = 2.8;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // Cute white heart center
+        ctx.fillStyle = '#fff5f8';
+        drawHeartShape(ctx, 0, -7, 14);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      // Particles
+      for (const pt of particles) {
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // Popups
+      for (const pop of popups) {
+        ctx.globalAlpha = Math.max(0, pop.life / 0.85);
+        ctx.fillStyle = pop.color;
+        ctx.font = '700 15px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(pop.text, pop.x, pop.y);
+      }
+      ctx.globalAlpha = 1;
+
+      // === BONUS HUD ===
+      if (state === 'bonus') {
+        // Top-left: Hearts & Photos counters
+        ctx.fillStyle = 'rgba(24, 10, 20, 0.82)';
+        ctx.fillRect(32, 30, 232, 42);
+        ctx.strokeStyle = 'rgba(255, 158, 187, 0.65)';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(32, 30, 232, 42);
+
+        ctx.fillStyle = '#ff9ebb';
+        ctx.font = '700 15px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`💗 ${bonusHeartsCollected}`, 46, 56);
+
+        ctx.fillStyle = '#ffd86b';
+        ctx.fillText(`📸 ${collectedPhotos.length} / ${bonusPhotoAssets.length} fotos`, 122, 56);
+
+        // Top-center: Countdown timer pill
+        const secs = Math.ceil(bonusTimeLeft);
+        const urgent = bonusTimeLeft <= 5.2;
+        ctx.save();
+        ctx.fillStyle = urgent ? 'rgba(180, 32, 76, 0.9)' : 'rgba(24, 10, 20, 0.84)';
+        ctx.fillRect(W / 2 - 64, 28, 128, 44);
+        ctx.strokeStyle = urgent ? '#ffd86b' : '#ff9ebb';
+        ctx.lineWidth = urgent ? 2.2 : 1.5;
+        ctx.strokeRect(W / 2 - 64, 28, 128, 44);
+        ctx.fillStyle = urgent ? '#ffe58f' : '#ffffff';
+        ctx.font = '800 22px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`⏱ ${secs}s`, W / 2, 58);
+        ctx.restore();
+
+        // Top-right: Points box
+        ctx.fillStyle = 'rgba(24, 10, 20, 0.82)';
+        ctx.fillRect(W - 172, 30, 140, 42);
+        ctx.strokeStyle = '#ffd86b';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(W - 172, 30, 140, 42);
+        ctx.fillStyle = '#ffd86b';
+        ctx.font = '700 19px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(`${points} pts`, W - 44, 57);
+
+        // Bottom-left: Bonus badge
+        ctx.save();
+        ctx.shadowColor = '#ff6b9d';
+        ctx.shadowBlur = 16;
+        ctx.fillStyle = '#ff9ebb';
+        ctx.font = '700 34px "Cormorant Garamond", Georgia, serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('BONUS 💗', 36, H - 36);
+        ctx.restore();
+
+        ctx.fillStyle = 'rgba(255, 240, 246, 0.78)';
+        ctx.font = '600 12px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('WASD / Joystick: moverte · Espacio / ⚡: impulso', 36, H - 18);
+
+        // Center banner
+        if (bannerTimer > 0) {
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, bannerTimer);
+          ctx.shadowColor = '#ff5c8a';
+          ctx.shadowBlur = 24;
+          ctx.fillStyle = '#ffd86b';
+          ctx.font = '700 54px "Cormorant Garamond", Georgia, serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(bannerText, W / 2, H / 2 - 12);
+          ctx.restore();
+        }
+
+        // Sub-banner
+        if (subBannerTimer > 0) {
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, subBannerTimer);
+          ctx.fillStyle = '#ffe5f0';
+          ctx.font = '700 18px "Plus Jakarta Sans", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(subBannerText, W / 2, 108);
+          ctx.restore();
+        }
+      }
+
+      ctx.restore();
+    }
+
     function draw() {
+      if (state === 'bonus' || state === 'bonus_intro' || state === 'won') {
+        drawBonus();
+        return;
+      }
       ctx.save();
       if (screenShake > 0.2) {
         ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
@@ -1456,7 +2386,7 @@
 
     function onKeyDown(e) {
       keys[e.code] = true;
-      if (state !== 'playing') return;
+      if (state !== 'playing' && state !== 'bonus') return;
       if (
         e.code === 'Space' ||
         e.code === 'ArrowUp' ||
@@ -1466,8 +2396,10 @@
       ) {
         e.preventDefault();
       }
-      if (e.code === 'KeyR') startReload();
-      if (e.code === 'KeyE' || e.code === 'KeyF') interactWithStation();
+      if (state === 'playing') {
+        if (e.code === 'KeyR') startReload();
+        if (e.code === 'KeyE' || e.code === 'KeyF') interactWithStation();
+      }
       if (e.code === 'Space') triggerDash();
     }
 
@@ -1536,9 +2468,14 @@
       joyKnob.style.transform = 'translate(0px, 0px)';
     }
 
-    // Mobile Fire / Aim Pad
+    // Mobile Fire / Aim Pad (acts as Dash/Boost pad during Bonus Round)
     function onFireDown(e) {
       e.preventDefault();
+      if (state === 'bonus') {
+        firePad.classList.add('zmb-fire-pad--active');
+        triggerDash();
+        return;
+      }
       const rect = fireZone.getBoundingClientRect();
       touchFire.active = true;
       touchFire.id = e.pointerId;
@@ -1562,6 +2499,10 @@
     }
 
     function onFireUp(e) {
+      if (state === 'bonus') {
+        firePad.classList.remove('zmb-fire-pad--active');
+        return;
+      }
       if (!touchFire.active || e.pointerId !== touchFire.id) return;
       touchFire.active = false;
       touchFire.id = null;
@@ -1591,6 +2532,26 @@
 
     startBtn.addEventListener('click', resetGame);
     retryBtn.addEventListener('click', resetGame);
+    bonusStartBtn.addEventListener('click', startBonusRound);
+    if (skipBonusBtn) {
+      skipBonusBtn.addEventListener('click', () => {
+        if (state === 'bonus_intro' || state === 'bonus' || state === 'won') {
+          startBonusRound();
+        } else {
+          enterBonusIntro(true);
+        }
+      });
+    }
+    if (previewBonusBtn) {
+      previewBonusBtn.addEventListener('click', () => {
+        enterBonusIntro(true);
+      });
+    }
+    if (replayBonusBtn) {
+      replayBonusBtn.addEventListener('click', () => {
+        startBonusRound();
+      });
+    }
     claimBtn.addEventListener('click', () => {
       onWin();
     });
@@ -1599,6 +2560,7 @@
 
     return function destroy() {
       if (rafId) cancelAnimationFrame(rafId);
+      hidePhotoToast();
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('mouseup', onWindowMouseUp);

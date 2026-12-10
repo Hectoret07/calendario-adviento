@@ -172,7 +172,7 @@
 
     days.forEach((item) => {
       const isUnlocked = item.day <= unlockedMax;
-      const isOpened = openedDays.has(item.day);
+      const isOpened = (!item.unavailable || isPreview) && openedDays.has(item.day);
       const isToday = !isPreview && item.day === unlockedMax && unlockedMax > 0 && !isOpened;
 
       const card = document.createElement('button');
@@ -218,11 +218,19 @@
       activeModalCleanup();
       activeModalCleanup = null;
     }
-    modalCard.classList.remove('modal-card--game');
+    modalCard.classList.remove('modal-card--game', 'modal-card--error');
   }
 
   function openDayModal(item) {
     cleanupActiveModal();
+
+    if (item.unavailable && !isPreview) {
+      renderUnavailableDay(item);
+      modalBackdrop.hidden = false;
+      document.body.style.overflow = 'hidden';
+      return;
+    }
+
     openedDays.add(item.day);
     saveSet(STORAGE_KEYS.opened, openedDays);
     renderGrid();
@@ -261,6 +269,87 @@
 
     modalBackdrop.hidden = false;
     document.body.style.overflow = 'hidden';
+  }
+
+  function renderUnavailableDay(item) {
+    let attempt = 0;
+    let timerId = null;
+
+    const clearPendingTimer = () => {
+      if (timerId !== null) {
+        clearTimeout(timerId);
+        timerId = null;
+      }
+    };
+
+    activeModalCleanup = clearPendingTimer;
+    modalCard.classList.add('modal-card--error');
+
+    const generateRef = () =>
+      `ADV-${config.year}-${String(item.day).padStart(2, '0')}-${Math.random()
+        .toString(16)
+        .slice(2, 8)
+        .toUpperCase()}`;
+
+    const showLoadingThenError = (delayMs) => {
+      clearPendingTimer();
+      attempt += 1;
+      modalDayLabel.textContent = `Día ${item.day} de diciembre`;
+      modalTitle.textContent = attempt > 1 ? 'Reintentando conexión...' : 'Cargando contenido...';
+      modalBody.innerHTML = `
+        <div class="fake-error-loading">
+          <div class="fake-error-spinner" aria-hidden="true"></div>
+          <p>${attempt > 1 ? 'Intentando recuperar el contenido del día...' : 'Cargando recursos del día...'}</p>
+        </div>
+      `;
+
+      timerId = setTimeout(() => {
+        timerId = null;
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString('es-ES', { hour12: false });
+        const refId = generateRef();
+
+        modalDayLabel.textContent = `Error 503 · Día ${item.day}`;
+        modalTitle.textContent = `No se pudo cargar el Día ${item.day}`;
+        modalBody.innerHTML = '';
+
+        const box = document.createElement('div');
+        box.className = 'fake-error-box';
+        box.innerHTML = `
+          <div class="fake-error-banner" role="alert">
+            <span class="fake-error-icon" aria-hidden="true">⚠️</span>
+            <div>
+              <strong>Error al cargar esta casilla</strong>
+              <p>Ha ocurrido un problema inesperado al obtener el contenido del Día ${item.day}. El recurso no está disponible temporalmente.</p>
+            </div>
+          </div>
+          <div class="fake-error-details" aria-label="Detalles técnicos del error">
+            <div><span>Código:</span> ERR_CONTENT_UNAVAILABLE (503)</div>
+            <div><span>Recurso:</span> /days/day-${item.day}/bundle.json</div>
+            <div><span>Hora:</span> ${timeStr}</div>
+            <div><span>Referencia:</span> #${refId}</div>
+          </div>
+          ${
+            attempt > 1
+              ? `<p class="fake-error-retry-msg">Reintento #${attempt} fallido: el servidor sigue sin responder. Inténtalo de nuevo más tarde.</p>`
+              : '<p class="fake-error-hint">Por favor, inténtalo de nuevo más tarde.</p>'
+          }
+          <div class="fake-error-actions">
+            <button type="button" class="primary-btn" data-action="retry">Reintentar</button>
+            <button type="button" class="secondary-btn" data-action="close">Volver al calendario</button>
+          </div>
+        `;
+
+        box.querySelector('[data-action="retry"]').addEventListener('click', () => {
+          showLoadingThenError(700);
+        });
+        box.querySelector('[data-action="close"]').addEventListener('click', closeModal);
+
+        modalBody.appendChild(box);
+      }, delayMs);
+    };
+
+    showLoadingThenError(450);
   }
 
   function renderZombiesDay(item, forcePlay) {
@@ -308,8 +397,19 @@
     modalBody.appendChild(gameHost);
 
     if (typeof window.mountZombiesGame === 'function') {
+      const fallbackBonusPhotos = [
+        ...(Array.isArray(config.welcomePhotos) ? config.welcomePhotos : []),
+        ...days
+          .filter((d) => d.imageUrl)
+          .map((d) => ({ src: d.imageUrl, caption: d.caption || d.title })),
+      ];
       activeModalCleanup = window.mountZombiesGame(gameHost, {
         targetRound: item.targetRound || 10,
+        isPreview,
+        bonusPhotos:
+          Array.isArray(item.bonusPhotos) && item.bonusPhotos.length > 0
+            ? item.bonusPhotos
+            : fallbackBonusPhotos,
         onWin: () => {
           completedZombies.add(item.day);
           saveSet(STORAGE_KEYS.zombies, completedZombies);

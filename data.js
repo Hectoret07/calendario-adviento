@@ -130,6 +130,7 @@ window.ADVENT_DAYS = [
   },
   {
     day: 10,
+    unavailable: true, // Temporal: ponlo en false o elimina esta línea para volver a activar el Día 10
     icon: '🧟',
     type: 'zombies',
     targetRound: 5,
@@ -137,6 +138,17 @@ window.ADVENT_DAYS = [
     title: '¡Felices 1 año y 7 meses, amoooor!',
     imageUrl: 'assets/fotos/dia-10.jpg',
     caption: '19 meses ya contigooo, qué barbaridad 💗💗💗',
+    // Fotos para la ronda bonus de recolección (puedes cambiar/añadir las que quieras aquí)
+    bonusPhotos: [
+      { src: 'assets/fotos/portada-1.jpg', caption: 'Días súper guays en el Brosquil 💗' },
+      { src: 'assets/fotos/portada-2.jpg', caption: 'Siempre juntos, amorchitooo 💗' },
+      { src: 'assets/fotos/portada-3.jpg', caption: 'Recordemos Madrid amoooor ☀️' },
+      { src: 'assets/fotos/portada-4.jpg', caption: 'Súper Graduación 💐💗' },
+      { src: 'assets/fotos/dia-3.jpg', caption: 'Nuestra mejor ruta en moto 💗' },
+      { src: 'assets/fotos/dia-10.jpg', caption: '19 meses ya contigooo 💗💗💗' },
+      { src: 'assets/fotos/dia-17.jpg', caption: 'La chica más guapa del mundo 💗' },
+      { src: 'assets/fotos/dia-22.jpg', caption: 'Tú y yo contra el mundo 💗' },
+    ],
     content:
       'Madre mía amorchitooo, 10 de diciembre ya… ¡1 año y 7 meses juntos! Ya no queda nada para los dos años eh. Te lo digo de verdad, estos meses contigo han sido los mejores de mi vida. Hemos reído muchísimo, hemos superado tonterías y cada día me gustas más. Ojalá seguir sumando meses y años así para siempre contigooo.',
     note: 'Vas a flipar con la sorpresa que te voy a dar en persona jejej',
