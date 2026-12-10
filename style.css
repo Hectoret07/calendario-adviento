@@ -1349,68 +1349,88 @@ body {
   border-color: rgba(255, 158, 187, 0.35);
 }
 
-/* Toast polaroid flotante al recoger una foto en la ronda bonus */
-.zmb-photo-toast {
-  position: absolute;
-  right: 14px;
-  bottom: 14px;
-  z-index: 5;
-  pointer-events: none;
-  display: flex;
-  flex-direction: column;
+/* Álbum Polaroid en vivo debajo del canvas (nunca tapa corazones ni fotos) */
+.zmb-bonus-shelf {
+  display: none;
   align-items: center;
-  gap: 0.35rem;
-  opacity: 0;
-  transform: translateY(16px) scale(0.92) rotate(2deg);
-  transition: opacity 0.26s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  min-height: 82px;
+  padding: 0.45rem 0.65rem;
+  border-radius: 12px;
+  background: rgba(30, 12, 24, 0.92);
+  border: 1px solid rgba(255, 158, 187, 0.36);
+  overflow: hidden;
 }
 
-.zmb-photo-toast[hidden] {
+.zmb-root--bonus .zmb-bonus-shelf {
+  display: flex;
+}
+
+.zmb-bonus-shelf__empty {
+  width: 100%;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: rgba(255, 212, 228, 0.72);
+}
+
+.zmb-bonus-shelf__empty[hidden] {
   display: none !important;
 }
 
-.zmb-photo-toast--visible {
-  opacity: 1;
-  transform: translateY(0) scale(1) rotate(-1.5deg);
+.zmb-bonus-shelf__strip {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  overflow-x: auto;
+  width: 100%;
+  padding: 0.1rem 0.05rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 158, 187, 0.4) transparent;
 }
 
-.zmb-photo-toast__frame {
-  width: 142px;
+.zmb-shelf-polaroid {
+  flex: 0 0 auto;
+  width: 56px;
   background: #fffdf7;
-  padding: 6px 6px 8px;
-  border-radius: 10px;
-  border: 1px solid rgba(230, 184, 101, 0.7);
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55), 0 0 22px rgba(255, 158, 187, 0.45);
+  padding: 3px 3px 12px;
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.38);
 }
 
-.zmb-photo-toast__img {
+.zmb-shelf-polaroid:nth-child(odd) {
+  transform: rotate(-2deg);
+}
+
+.zmb-shelf-polaroid:nth-child(even) {
+  transform: rotate(2deg);
+}
+
+.zmb-shelf-polaroid img {
   width: 100%;
   aspect-ratio: 1 / 1;
   object-fit: cover;
-  border-radius: 6px;
+  border-radius: 2px;
   display: block;
 }
 
-.zmb-photo-toast__caption {
-  margin-top: 5px;
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: 0.82rem;
-  font-weight: 600;
-  line-height: 1.2;
-  color: #3a1f28;
-  text-align: center;
+.zmb-shelf-polaroid--new {
+  animation: shelfPolaroidPop 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 0 16px rgba(255, 216, 107, 0.7), 0 4px 12px rgba(0, 0, 0, 0.4);
 }
 
-.zmb-photo-toast__badge {
-  background: rgba(24, 10, 20, 0.9);
-  color: #ffd86b;
-  border: 1px solid rgba(255, 216, 107, 0.55);
-  border-radius: 999px;
-  padding: 0.2rem 0.6rem;
-  font-size: 0.7rem;
-  font-weight: 700;
-  white-space: nowrap;
+@keyframes shelfPolaroidPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.55) translateY(-10px) rotate(-6deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.1) translateY(0) rotate(1deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0) rotate(-2deg);
+  }
 }
 
 /* Mini galería de fotos recogidas en la pantalla de victoria */
@@ -1431,10 +1451,9 @@ body {
 
 .zmb-win-polaroid {
   background: #fffdf7;
-  padding: 4px 4px 6px;
-  border-radius: 7px;
+  padding: 5px 5px 16px;
+  border-radius: 5px;
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
-  color: #3a1f28;
 }
 
 .zmb-win-polaroid:nth-child(odd) {
@@ -1449,20 +1468,8 @@ body {
   width: 100%;
   aspect-ratio: 1 / 1;
   object-fit: cover;
-  border-radius: 4px;
+  border-radius: 2px;
   display: block;
-}
-
-.zmb-win-polaroid figcaption {
-  margin-top: 3px;
-  font-size: 0.6rem;
-  line-height: 1.15;
-  font-weight: 600;
-  color: #4b2a34;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 
 /* Controles táctiles (ocultos en PC hasta pulsar botón, visibles en móvil) */
@@ -1659,23 +1666,14 @@ body {
     padding: 0.55rem 0.35rem;
   }
 
-  .zmb-photo-toast {
-    right: 8px;
-    bottom: 8px;
+  .zmb-bonus-shelf {
+    min-height: 68px;
+    padding: 0.35rem 0.45rem;
   }
 
-  .zmb-photo-toast__frame {
-    width: 98px;
-    padding: 4px 4px 6px;
-  }
-
-  .zmb-photo-toast__caption {
-    font-size: 0.68rem;
-  }
-
-  .zmb-photo-toast__badge {
-    font-size: 0.62rem;
-    padding: 0.14rem 0.45rem;
+  .zmb-shelf-polaroid {
+    width: 46px;
+    padding: 3px 3px 10px;
   }
 }
 

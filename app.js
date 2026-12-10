@@ -359,20 +359,6 @@
     const isUnlocked = completedZombies.has(item.day) && !forcePlay;
     if (isUnlocked) {
       modalTitle.textContent = item.title;
-      if (item.imageUrl) {
-        renderPhotoDay(item);
-      }
-      const textEl = document.createElement('p');
-      textEl.textContent = item.content;
-      modalBody.appendChild(textEl);
-
-      if (item.note) {
-        const noteEl = document.createElement('div');
-        noteEl.className = 'modal-note';
-        noteEl.textContent = item.note;
-        modalBody.appendChild(noteEl);
-      }
-
       const replayWrap = document.createElement('div');
       replayWrap.style.marginTop = '1.25rem';
       const replayBtn = document.createElement('button');
@@ -385,7 +371,12 @@
         renderZombiesDay(item, true);
       });
       replayWrap.appendChild(replayBtn);
-      modalBody.appendChild(replayWrap);
+
+      renderLetterDay(item, {
+        hintText: 'Toca el sobre para abrir tu sorpresa ✨',
+        includePhoto: Boolean(item.imageUrl),
+        extraFooter: replayWrap,
+      });
       return;
     }
 
@@ -400,8 +391,8 @@
       const fallbackBonusPhotos = [
         ...(Array.isArray(config.welcomePhotos) ? config.welcomePhotos : []),
         ...days
-          .filter((d) => d.imageUrl)
-          .map((d) => ({ src: d.imageUrl, caption: d.caption || d.title })),
+          .filter((d) => d.day < item.day && d.imageUrl)
+          .map((d) => ({ src: d.imageUrl })),
       ];
       activeModalCleanup = window.mountZombiesGame(gameHost, {
         targetRound: item.targetRound || 10,
@@ -420,7 +411,8 @@
     }
   }
 
-  function renderLetterDay(item) {
+  function renderLetterDay(item, options) {
+    const opts = options || {};
     const stage = document.createElement('div');
     stage.className = 'letter-stage';
 
@@ -445,7 +437,7 @@
 
     const hint = document.createElement('p');
     hint.className = 'envelope__hint';
-    hint.textContent = 'Toca el sobre para abrir tu carta ✨';
+    hint.textContent = opts.hintText || 'Toca el sobre para abrir tu carta ✨';
 
     envelopeWrap.appendChild(envelope);
     envelopeWrap.appendChild(hint);
@@ -453,6 +445,10 @@
     const paper = document.createElement('div');
     paper.className = 'letter-paper';
     paper.hidden = true;
+
+    if (opts.includePhoto && item.imageUrl) {
+      renderPhotoDay(item, paper);
+    }
 
     const textEl = document.createElement('p');
     textEl.textContent = item.content;
@@ -465,16 +461,27 @@
       paper.appendChild(noteEl);
     }
 
+    if (opts.extraFooter) {
+      paper.appendChild(opts.extraFooter);
+    }
+
     let opened = false;
+    let t1 = null;
+    let t2 = null;
+    activeModalCleanup = () => {
+      if (t1) clearTimeout(t1);
+      if (t2) clearTimeout(t2);
+    };
+
     envelope.addEventListener('click', () => {
       if (opened) return;
       opened = true;
       envelope.classList.add('envelope--open');
       hint.style.opacity = '0';
 
-      setTimeout(() => {
+      t1 = setTimeout(() => {
         envelopeWrap.classList.add('envelope-wrap--leaving');
-        setTimeout(() => {
+        t2 = setTimeout(() => {
           envelopeWrap.hidden = true;
           paper.hidden = false;
           paper.classList.add('letter-paper--reveal');
@@ -487,7 +494,8 @@
     modalBody.appendChild(stage);
   }
 
-  function renderPhotoDay(item) {
+  function renderPhotoDay(item, targetContainer) {
+    const host = targetContainer || modalBody;
     const polaroid = document.createElement('div');
     polaroid.className = 'polaroid';
 
@@ -518,7 +526,7 @@
       polaroid.appendChild(cap);
     }
 
-    modalBody.appendChild(polaroid);
+    host.appendChild(polaroid);
   }
 
   function buildWhatsAppUrl(item) {

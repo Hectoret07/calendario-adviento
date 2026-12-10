@@ -254,14 +254,14 @@
     const seenSrc = new Set();
     const bonusPhotoAssets = [];
     for (const p of rawBonusPhotos) {
-      if (!p || !p.src || seenSrc.has(p.src)) continue;
-      seenSrc.add(p.src);
+      const src = typeof p === 'string' ? p : p && p.src;
+      if (!src || seenSrc.has(src)) continue;
+      seenSrc.add(src);
       const img = new Image();
-      img.src = p.src;
+      img.src = src;
       bonusPhotoAssets.push({
         id: bonusPhotoAssets.length,
-        src: p.src,
-        caption: p.caption || 'Recuerdo nuestro 💗',
+        src,
         img,
       });
     }
@@ -371,15 +371,6 @@
         <div class="zmb-arena-wrap" id="zmb-arena-wrap">
           <canvas class="zmb-canvas" id="zmb-canvas" width="${W}" height="${H}"></canvas>
 
-          <!-- Toast polaroid al recoger una foto en la ronda bonus -->
-          <div class="zmb-photo-toast" id="zmb-photo-toast" hidden aria-live="polite">
-            <div class="zmb-photo-toast__frame">
-              <img class="zmb-photo-toast__img" id="zmb-photo-toast-img" src="" alt="" />
-              <div class="zmb-photo-toast__caption" id="zmb-photo-toast-caption"></div>
-            </div>
-            <div class="zmb-photo-toast__badge" id="zmb-photo-toast-badge">📸 ¡Recuerdo recogido!</div>
-          </div>
-
           <!-- Overlay inicial -->
           <div class="zmb-overlay" id="zmb-start-overlay">
             <div class="zmb-overlay__card">
@@ -466,6 +457,14 @@
           </div>
         </div>
 
+        <!-- Álbum en vivo debajo del canvas (solo visible en Ronda Bonus, nunca tapa el mapa) -->
+        <div class="zmb-bonus-shelf" id="zmb-bonus-shelf" aria-live="polite">
+          <div class="zmb-bonus-shelf__empty" id="zmb-bonus-shelf-empty">
+            📸 Las fotos que recojas aparecerán aquí sin tapar la arena
+          </div>
+          <div class="zmb-bonus-shelf__strip" id="zmb-bonus-shelf-strip"></div>
+        </div>
+
         <!-- Controles táctiles para móvil (y activables en PC) -->
         <div class="zmb-touch-bar" id="zmb-touch-bar">
           <div class="zmb-joy-zone" id="zmb-joy-zone" aria-label="Joystick de movimiento">
@@ -518,10 +517,8 @@
     const previewBonusBtn = container.querySelector('#zmb-preview-bonus-btn');
     const replayBonusBtn = container.querySelector('#zmb-replay-bonus-btn');
 
-    const photoToast = container.querySelector('#zmb-photo-toast');
-    const photoToastImg = container.querySelector('#zmb-photo-toast-img');
-    const photoToastCaption = container.querySelector('#zmb-photo-toast-caption');
-    const photoToastBadge = container.querySelector('#zmb-photo-toast-badge');
+    const bonusShelfEmpty = container.querySelector('#zmb-bonus-shelf-empty');
+    const bonusShelfStrip = container.querySelector('#zmb-bonus-shelf-strip');
 
     const joyZone = container.querySelector('#zmb-joy-zone');
     const joyKnob = container.querySelector('#zmb-joy-knob');
@@ -572,7 +569,8 @@
     let screenShake = 0;
 
     // Bonus round state (hearts & couple photos collection)
-    const BONUS_DURATION = 26;
+    const BONUS_DURATION = Math.max(26, Math.min(38, Math.round(14 + bonusPhotoAssets.length * 1.4)));
+    const MAX_ACTIVE_POLAROIDS = bonusPhotoAssets.length >= 10 ? 3 : 2;
     let bonusTimeLeft = BONUS_DURATION;
     let bonusElapsed = 0;
     let bonusHearts = [];
@@ -588,38 +586,21 @@
     let bonusSparkles = [];
     let bonusTrailTimer = 0;
     let skippedViaPreview = false;
-    let photoToastTimer = null;
 
-    function hidePhotoToast() {
-      if (photoToastTimer) {
-        clearTimeout(photoToastTimer);
-        photoToastTimer = null;
-      }
-      photoToast.hidden = true;
-      photoToast.classList.remove('zmb-photo-toast--visible');
+    function resetBonusShelf() {
+      bonusShelfStrip.innerHTML = '';
+      bonusShelfEmpty.hidden = false;
     }
 
-    function showPhotoToast(asset, count, total) {
-      if (photoToastTimer) {
-        clearTimeout(photoToastTimer);
-        photoToastTimer = null;
-      }
-      photoToastImg.src = asset.src;
-      photoToastImg.alt = asset.caption;
-      photoToastCaption.textContent = asset.caption;
-      photoToastBadge.textContent = `📸 Foto ${count} de ${total} · +500 pts`;
-      photoToast.hidden = false;
-      // Trigger reflow so animation replays cleanly
-      photoToast.classList.remove('zmb-photo-toast--visible');
-      void photoToast.offsetWidth;
-      photoToast.classList.add('zmb-photo-toast--visible');
-      photoToastTimer = setTimeout(() => {
-        photoToast.classList.remove('zmb-photo-toast--visible');
-        photoToastTimer = setTimeout(() => {
-          photoToast.hidden = true;
-          photoToastTimer = null;
-        }, 260);
-      }, 2500);
+    function addPhotoToBonusShelf(asset, count) {
+      bonusShelfEmpty.hidden = true;
+      const card = document.createElement('div');
+      card.className = 'zmb-shelf-polaroid zmb-shelf-polaroid--new';
+      const img = document.createElement('img');
+      img.src = asset.src;
+      img.alt = `Recuerdo ${count}`;
+      card.appendChild(img);
+      bonusShelfStrip.prepend(card);
     }
 
     function setBonusChrome(active) {
@@ -672,7 +653,7 @@
     const touchFire = { active: false, id: null, dx: 0, dy: 0, cx: 0, cy: 0, manualAim: false };
 
     function resetGame() {
-      hidePhotoToast();
+      resetBonusShelf();
       setBonusChrome(false);
       player = createStarterPlayer();
       zombies = [];
@@ -773,7 +754,7 @@
     }
 
     function enterBonusIntro(fromPreview) {
-      hidePhotoToast();
+      resetBonusShelf();
       setBonusChrome(true);
       skippedViaPreview = Boolean(fromPreview);
       if (!player) {
@@ -800,7 +781,7 @@
     }
 
     function startBonusRound() {
-      hidePhotoToast();
+      resetBonusShelf();
       setBonusChrome(true);
       if (!player) {
         player = createStarterPlayer();
@@ -842,9 +823,10 @@
         spawnBonusHeart(rx, ry, i % 3 === 0 ? 'gold' : 'pink');
       }
 
-      // Spawn first 2 photo polaroids immediately
-      spawnNextBonusPhoto();
-      spawnNextBonusPhoto();
+      // Spawn initial photo polaroids immediately
+      for (let i = 0; i < MAX_ACTIVE_POLAROIDS; i++) {
+        spawnNextBonusPhoto();
+      }
 
       bannerText = '💗 ¡RONDA BONUS! 💗';
       bannerTimer = 2.0;
@@ -859,7 +841,6 @@
     }
 
     function finishBonusRound() {
-      hidePhotoToast();
       state = 'won';
       sfx.win();
 
@@ -871,16 +852,13 @@
 
       winGallery.innerHTML = '';
       if (collectedPhotos.length > 0) {
-        collectedPhotos.forEach((asset) => {
+        collectedPhotos.forEach((asset, idx) => {
           const item = document.createElement('figure');
           item.className = 'zmb-win-polaroid';
           const img = document.createElement('img');
           img.src = asset.src;
-          img.alt = asset.caption;
-          const cap = document.createElement('figcaption');
-          cap.textContent = asset.caption;
+          img.alt = `Recuerdo ${idx + 1}`;
           item.appendChild(img);
-          item.appendChild(cap);
           winGallery.appendChild(item);
         });
         winGallery.hidden = false;
@@ -1287,12 +1265,12 @@
         bonusHeartSpawnTimer = heartInterval;
       }
 
-      // Keep up to 2 photo polaroids on arena while queue has remaining photos
-      if (bonusPhotoPickups.length < 2 && bonusPhotoQueue.length > 0) {
+      // Keep photo polaroids active on arena while queue has remaining photos
+      if (bonusPhotoPickups.length < MAX_ACTIVE_POLAROIDS && bonusPhotoQueue.length > 0) {
         bonusPhotoSpawnTimer -= dt;
         if (bonusPhotoSpawnTimer <= 0) {
           spawnNextBonusPhoto();
-          bonusPhotoSpawnTimer = 0.35;
+          bonusPhotoSpawnTimer = 0.25;
         }
       }
 
@@ -1372,7 +1350,7 @@
             life: 0.95,
             color: '#ffd86b',
           });
-          showPhotoToast(pp.asset, collectedPhotos.length, bonusPhotoAssets.length);
+          addPhotoToBonusShelf(pp.asset, collectedPhotos.length);
           bonusPhotoSpawnTimer = 0.25;
 
           // If all photos collected, celebrate with a 5s final golden heart rush!
@@ -2560,7 +2538,6 @@
 
     return function destroy() {
       if (rafId) cancelAnimationFrame(rafId);
-      hidePhotoToast();
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('mouseup', onWindowMouseUp);

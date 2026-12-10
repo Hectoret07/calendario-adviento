@@ -130,7 +130,6 @@ window.ADVENT_DAYS = [
   },
   {
     day: 10,
-    unavailable: true, // Temporal: ponlo en false o elimina esta línea para volver a activar el Día 10
     icon: '🧟',
     type: 'zombies',
     targetRound: 5,
@@ -138,19 +137,27 @@ window.ADVENT_DAYS = [
     title: '¡Felices 1 año y 7 meses, amoooor!',
     imageUrl: 'assets/fotos/dia-10.jpg',
     caption: '19 meses ya contigooo, qué barbaridad 💗💗💗',
-    // Fotos para la ronda bonus de recolección (puedes cambiar/añadir las que quieras aquí)
+    // Fotos para la ronda bonus (solo fotos ya vistas en el calendario + nuevas exclusivas del bonus)
     bonusPhotos: [
-      { src: 'assets/fotos/portada-1.jpg', caption: 'Días súper guays en el Brosquil 💗' },
-      { src: 'assets/fotos/portada-2.jpg', caption: 'Siempre juntos, amorchitooo 💗' },
-      { src: 'assets/fotos/portada-3.jpg', caption: 'Recordemos Madrid amoooor ☀️' },
-      { src: 'assets/fotos/portada-4.jpg', caption: 'Súper Graduación 💐💗' },
-      { src: 'assets/fotos/dia-3.jpg', caption: 'Nuestra mejor ruta en moto 💗' },
-      { src: 'assets/fotos/dia-10.jpg', caption: '19 meses ya contigooo 💗💗💗' },
-      { src: 'assets/fotos/dia-17.jpg', caption: 'La chica más guapa del mundo 💗' },
-      { src: 'assets/fotos/dia-22.jpg', caption: 'Tú y yo contra el mundo 💗' },
+      { src: 'assets/fotos/bonus-1.jpg' },
+      { src: 'assets/fotos/bonus-2.jpg' },
+      { src: 'assets/fotos/bonus-3.jpg' },
+      { src: 'assets/fotos/bonus-4.jpg' },
+      { src: 'assets/fotos/bonus-5.jpg' },
+      { src: 'assets/fotos/bonus-6.jpg' },
+      { src: 'assets/fotos/bonus-7.jpg' },
+      { src: 'assets/fotos/bonus-8.jpg' },
+      { src: 'assets/fotos/bonus-9.jpg' },
+      { src: 'assets/fotos/bonus-10.jpg' },
+      { src: 'assets/fotos/bonus-11.jpg' },
+      { src: 'assets/fotos/portada-1.jpg' },
+      { src: 'assets/fotos/portada-2.jpg' },
+      { src: 'assets/fotos/portada-3.jpg' },
+      { src: 'assets/fotos/portada-4.jpg' },
+      { src: 'assets/fotos/dia-3.jpg' },
     ],
     content:
-      'Madre mía amorchitooo, 10 de diciembre ya… ¡1 año y 7 meses juntos! Ya no queda nada para los dos años eh. Te lo digo de verdad, estos meses contigo han sido los mejores de mi vida. Hemos reído muchísimo, hemos superado tonterías y cada día me gustas más. Ojalá seguir sumando meses y años así para siempre contigooo.',
+      'Madre mía amorchitooo, 10 de diciembre ya… ¡1 año y 7 meses juntos! Ya no queda nada para los dos años eh. Te lo digo de verdad, estos meses contigo han sido los mejores de mi vida. Hemos reído muchísimo, hemos superado tonterías y cada día me gustas más. Ojalá seguir sumando meses y años así para siempre contigooo, porque para mi tu eres la personita mas importante en mi vida amor, de verdad te lo digo, cuando estoy contigo, noto una sensación de paz increible amor, de verdad, cuando digo que eres lo mejor que me ha pasado en la vida no exagero amor, te quiero muchisisisisimooooo amorchitooooo 💗💗💗💗',
     note: 'Vas a flipar con la sorpresa que te voy a dar en persona jejej',
   },
   {
