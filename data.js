@@ -162,13 +162,12 @@ window.ADVENT_DAYS = [
   },
   {
     day: 11,
-    icon: '🍔',
-    type: 'voucher',
-    title: 'Vale por tu cena favorita',
+    icon: '🔥',
+    type: 'challenge',
+    title: 'Reto: Desnudos en el Brosquil',
     content:
-      'Hoy no se piensa qué cenar, tú eliges sitio o lo que pedimos: hamburguesas, pizza, sushi, kebab o lo que se te antoje.',
-    voucherTitle: 'Cena a Tu Elección',
-    voucherDesc: 'Válido para salir a cenar o pedir a domicilio. Y sí, aunque diga que no tengo hambre luego cenaré contigo JAJSJA.',
+      'Hoy vamos a estar todo el rato en ropa interior en el brosquil, tranquila, que no vamos a tener frio, vamos a poner la calefacción a topeeeee, y vamos a estar con mantitaaas, no se puede decir que no JAJSJSAJ',
+    challengeBtn: 'Acepto el reto 😏💗',
   },
   {
     day: 12,
