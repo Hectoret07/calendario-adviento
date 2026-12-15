@@ -1808,3 +1808,609 @@ body {
   background: #f3f4f6;
   border-color: #afb8c1;
 }
+
+/* =========================================
+   TIPO: ENTRADA DE CINE (DÍA 12)
+   ========================================= */
+.cinema-ticket-wrap {
+  margin-top: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.cinema-ticket {
+  width: 100%;
+  display: flex;
+  align-items: stretch;
+  border-radius: 14px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #6e141f 0%, #981f2c 52%, #5c1019 100%);
+  color: #fff6e5;
+  border: 2px solid #e6b865;
+  box-shadow: 0 16px 34px rgba(42, 30, 26, 0.28), inset 0 0 0 4px rgba(230, 184, 101, 0.16);
+  position: relative;
+}
+
+.cinema-ticket__main {
+  flex: 1;
+  padding: 1.15rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  text-align: center;
+}
+
+.cinema-ticket__top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #f4d08a;
+}
+
+.cinema-ticket__stars {
+  opacity: 0.85;
+}
+
+.cinema-ticket__movie {
+  font-family: var(--font-serif);
+  font-size: 1.65rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #fffaf0;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+.cinema-ticket__room {
+  background: rgba(15, 10, 12, 0.34);
+  border: 1px solid rgba(230, 184, 101, 0.45);
+  border-radius: 10px;
+  padding: 0.55rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.cinema-ticket__label {
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #f0c97a;
+}
+
+.cinema-ticket__room-name {
+  font-family: var(--font-serif);
+  font-size: 1.45rem;
+  font-style: italic;
+  font-weight: 700;
+  color: #ffe8b3;
+}
+
+.cinema-ticket__meta {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.45rem;
+}
+
+.cinema-ticket__cell {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(230, 184, 101, 0.28);
+  border-radius: 8px;
+  padding: 0.42rem 0.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.cinema-ticket__value {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.cinema-ticket__extras {
+  font-size: 0.78rem;
+  color: #fcecd0;
+  opacity: 0.92;
+  padding-top: 0.15rem;
+}
+
+.cinema-ticket__divider {
+  width: 0;
+  border-left: 2px dashed rgba(244, 208, 138, 0.65);
+  position: relative;
+  flex-shrink: 0;
+}
+
+.cinema-ticket__divider::before,
+.cinema-ticket__divider::after {
+  content: '';
+  position: absolute;
+  left: -12px;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--parchment);
+  border: 2px solid #e6b865;
+}
+
+.cinema-ticket__divider::before {
+  top: -12px;
+}
+
+.cinema-ticket__divider::after {
+  bottom: -12px;
+}
+
+.cinema-ticket__stub {
+  width: 112px;
+  padding: 0.9rem 0.65rem;
+  background: rgba(24, 8, 12, 0.38);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.cinema-ticket__stub-tag {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #f4d08a;
+}
+
+.cinema-ticket__stub-code {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #fff;
+  background: rgba(230, 184, 101, 0.22);
+  border: 1px solid rgba(230, 184, 101, 0.5);
+  border-radius: 6px;
+  padding: 0.22rem 0.45rem;
+}
+
+.cinema-ticket__barcode {
+  width: 78px;
+  height: 36px;
+  border-radius: 4px;
+  background: repeating-linear-gradient(
+    90deg,
+    #fff6e5 0px,
+    #fff6e5 2px,
+    transparent 2px,
+    transparent 4px,
+    #fff6e5 4px,
+    #fff6e5 7px,
+    transparent 7px,
+    transparent 9px,
+    #fff6e5 9px,
+    #fff6e5 10px,
+    transparent 10px,
+    transparent 13px
+  );
+  opacity: 0.9;
+}
+
+.cinema-ticket__serial {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.06em;
+  color: #f0c97a;
+}
+
+.cinema-ticket__btn {
+  width: 100%;
+}
+
+@media (max-width: 540px) {
+  .cinema-ticket {
+    flex-direction: column;
+  }
+
+  .cinema-ticket__divider {
+    width: 100%;
+    height: 0;
+    border-left: none;
+    border-top: 2px dashed rgba(244, 208, 138, 0.65);
+  }
+
+  .cinema-ticket__divider::before,
+  .cinema-ticket__divider::after {
+    top: -12px;
+    bottom: auto;
+  }
+
+  .cinema-ticket__divider::before {
+    left: -12px;
+  }
+
+  .cinema-ticket__divider::after {
+    left: auto;
+    right: -12px;
+  }
+
+  .cinema-ticket__stub {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
+  .cinema-ticket__barcode {
+    width: 68px;
+    height: 28px;
+  }
+}
+
+/* Variante temática Avengers: Doomsday (Día 17) */
+.cinema-ticket--doomsday {
+  background: radial-gradient(circle at 22% 18%, rgba(36, 198, 122, 0.28) 0%, transparent 52%),
+    linear-gradient(135deg, #071912 0%, #0d3324 48%, #10191e 100%);
+  border-color: #36d98c;
+  box-shadow: 0 18px 38px rgba(6, 26, 18, 0.45), 0 0 24px rgba(40, 210, 128, 0.22),
+    inset 0 0 0 4px rgba(54, 217, 140, 0.14);
+}
+
+.cinema-ticket--doomsday .cinema-ticket__top,
+.cinema-ticket--doomsday .cinema-ticket__label,
+.cinema-ticket--doomsday .cinema-ticket__stub-tag,
+.cinema-ticket--doomsday .cinema-ticket__serial {
+  color: #6df2b0;
+}
+
+.cinema-ticket--doomsday .cinema-ticket__movie {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #e8fff4;
+  text-shadow: 0 0 18px rgba(54, 217, 140, 0.45);
+}
+
+.cinema-ticket--doomsday .cinema-ticket__room {
+  background: rgba(4, 16, 11, 0.55);
+  border-color: rgba(54, 217, 140, 0.45);
+}
+
+.cinema-ticket--doomsday .cinema-ticket__room-name {
+  color: #b7ffda;
+  font-style: normal;
+}
+
+.cinema-ticket--doomsday .cinema-ticket__cell {
+  background: rgba(54, 217, 140, 0.09);
+  border-color: rgba(54, 217, 140, 0.28);
+}
+
+.cinema-ticket--doomsday .cinema-ticket__extras {
+  color: #d4f7e4;
+}
+
+.cinema-ticket--doomsday .cinema-ticket__divider {
+  border-color: rgba(109, 242, 176, 0.55);
+}
+
+.cinema-ticket--doomsday .cinema-ticket__divider::before,
+.cinema-ticket--doomsday .cinema-ticket__divider::after {
+  border-color: #36d98c;
+}
+
+.cinema-ticket--doomsday .cinema-ticket__stub {
+  background: rgba(4, 14, 10, 0.52);
+}
+
+.cinema-ticket--doomsday .cinema-ticket__stub-code {
+  background: rgba(54, 217, 140, 0.2);
+  border-color: rgba(109, 242, 176, 0.55);
+}
+
+.cinema-ticket__btn--doomsday:not(.primary-btn--redeemed) {
+  background: linear-gradient(135deg, #135c3c 0%, #1c8758 100%);
+  box-shadow: 0 10px 24px rgba(19, 92, 60, 0.38);
+}
+
+/* =========================================
+   TIPO: GUÍA ANIMADA AVENGERS DOOMSDAY (DÍA 17)
+   ========================================= */
+.modal-card--doomsday {
+  max-width: 760px;
+  width: min(760px, 95vw);
+  background: radial-gradient(circle at top center, #0e281d 0%, #091310 72%);
+  color: #edf9f2;
+  border: 1px solid rgba(54, 217, 140, 0.45);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 36px rgba(34, 197, 122, 0.2);
+}
+
+.modal-card--doomsday .modal-ribbon {
+  background: linear-gradient(135deg, #125839 0%, #1e8758 100%);
+  color: #eafff4;
+}
+
+.modal-card--doomsday .modal-title {
+  color: #e8fff4;
+  text-shadow: 0 0 16px rgba(54, 217, 140, 0.35);
+}
+
+.modal-card--doomsday .modal-close {
+  background: rgba(54, 217, 140, 0.14);
+  color: #e8fff4;
+  border-color: rgba(54, 217, 140, 0.35);
+}
+
+.modal-card--doomsday .modal-close:hover {
+  background: rgba(54, 217, 140, 0.28);
+}
+
+.dd-root {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.dd-progress-bars {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.35rem;
+}
+
+.dd-prog-seg {
+  appearance: none;
+  border: none;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.15);
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.dd-prog-fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #36d98c 0%, #ffd86b 100%);
+  border-radius: 999px;
+  transition: width 0.12s linear;
+}
+
+.dd-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 760 / 290;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(54, 217, 140, 0.35);
+  background: #060c0a;
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.6);
+}
+
+.dd-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.dd-stage-badge {
+  position: absolute;
+  top: 0.65rem;
+  left: 0.7rem;
+  background: rgba(6, 16, 12, 0.82);
+  border: 1px solid rgba(54, 217, 140, 0.45);
+  color: #7dffbe;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+}
+
+.dd-auto-btn {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.65rem;
+  background: rgba(6, 16, 12, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #e8fff4;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.dd-auto-btn:hover {
+  background: rgba(54, 217, 140, 0.24);
+}
+
+.dd-content {
+  min-height: 175px;
+}
+
+.dd-slide-anim {
+  animation: ddFadeUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes ddFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dd-slide-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.45rem, 3.2vw, 1.85rem);
+  color: #ffd86b;
+  margin-bottom: 0.45rem;
+  line-height: 1.15;
+}
+
+.dd-slide-text {
+  font-size: 0.96rem;
+  line-height: 1.58;
+  color: #dff2e8;
+  margin-bottom: 0.75rem;
+}
+
+.dd-highlights {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.dd-highlights li {
+  background: rgba(54, 217, 140, 0.1);
+  border: 1px solid rgba(54, 217, 140, 0.25);
+  border-radius: 10px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.86rem;
+  color: #ecfff5;
+  opacity: 0;
+  animation: ddFadeUp 0.38s ease forwards;
+}
+
+.dd-char-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem;
+}
+
+.dd-char-card {
+  background: rgba(54, 217, 140, 0.08);
+  border: 1px solid rgba(54, 217, 140, 0.25);
+  border-radius: 10px;
+  padding: 0.55rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  opacity: 0;
+  animation: ddFadeUp 0.36s ease forwards;
+}
+
+.dd-char-card strong {
+  font-size: 0.84rem;
+  color: #ffd86b;
+}
+
+.dd-char-card span {
+  font-size: 0.79rem;
+  line-height: 1.4;
+  color: #dcf2e5;
+}
+
+.dd-finale-pass {
+  background: linear-gradient(135deg, rgba(16, 68, 44, 0.75) 0%, rgba(10, 26, 20, 0.9) 100%);
+  border: 1.5px solid #36d98c;
+  border-radius: 14px;
+  padding: 0.95rem 1.05rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  text-align: center;
+}
+
+.dd-finale-pass__info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.dd-finale-pass__tag {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #6df2b0;
+}
+
+.dd-finale-pass__info strong {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  color: #fff6df;
+}
+
+.dd-finale-pass__info span:last-child {
+  font-size: 0.82rem;
+  color: #cdebd9;
+}
+
+.dd-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.dd-nav-btn {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: #e8fff4;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  padding: 0.58rem 1.05rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.dd-nav-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.dd-nav-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.dd-nav-btn--primary {
+  background: linear-gradient(135deg, #16734a 0%, #24a46b 100%);
+  border-color: rgba(109, 242, 176, 0.55);
+  color: #ffffff;
+}
+
+.dd-nav-btn--primary:hover {
+  background: linear-gradient(135deg, #1b8858 0%, #2abb7a 100%);
+}
+
+.dd-step-counter {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #96c7ae;
+}
+
+@media (max-width: 560px) {
+  .modal-card--doomsday {
+    padding: 1.15rem 0.9rem 1.25rem;
+  }
+
+  .dd-stage {
+    aspect-ratio: 16 / 9;
+  }
+
+  .dd-slide-text {
+    font-size: 0.9rem;
+  }
+
+  .dd-highlights li {
+    font-size: 0.82rem;
+  }
+
+  .dd-char-grid {
+    grid-template-columns: 1fr;
+  }
+}

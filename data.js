@@ -171,20 +171,25 @@ window.ADVENT_DAYS = [
   },
   {
     day: 12,
-    icon: '🎄',
-    type: 'challenge',
-    title: 'Reto: Paseo navideño juntitos',
+    icon: '🎬',
+    type: 'ticket',
+    title: 'Entrada de cine VIP 🎬',
     content:
-      'Esta semana toca dar un buen paseo bien abrigados viendo las luces de Navidad (por Cullera, el faro o Valencia), de la mano y sacándonos alguna foto guapa.',
-    challengeBtn: 'Chiii, me apunto ✨',
+      'Hoy tienes reservadas tus entradas para la mejor sesión del mundo, con palomitas, mimos y la peli que tú elijas amooorchitooo 💗',
+    ticketBrand: 'CINE AMORCHITO · ADMIT TWO',
+    ticketMovie: 'Sesión Privada Juntitos',
+    ticketRoom: 'Sala de mi corazón',
+    ticketRow: '10',
+    ticketSeats: '1 y 2',
+    ticketExtras: 'Incluye palomitas, Coca-Cola y abrazos ilimitados 🍿💗',
   },
   {
     day: 13,
     icon: '🪙',
     type: 'scratch',
     title: 'Otro rasca y gana para tiii',
-    content: 'A ver qué suerte tienes hoy amoorchitooo, rasca aquí:',
-    prize: '🍫 Vale por tu dulce favorito: chocolate, helado o gofre, cuando tú me digas',
+    content: 'A ver qué suerte tienes hoy amoorchitooo, rasca aquiiii:',
+    prize: '🍫 Vale por tu dulce favorito: chocolate, helado, McFlurry o chuches amooooorchitoooo, cuando tu me lo digaaaas 💗💗💗💗',
   },
   {
     day: 14,
@@ -192,8 +197,8 @@ window.ADVENT_DAYS = [
     type: 'letter',
     title: 'Me encantas demasiado',
     content:
-      'A veces me quedo mirándote y flipo de la suerte que tengo de salir con la mejor novia del mundo, osea, contigooo. Me encanta cuando nos quedamos hablando hasta súper tarde, cuando me mandas mil TikToks y te enfadas si tardo dos segundos en contestarlos JAJSJA, y cómo siempre me sacas una sonrisa aunque tenga un día plof.',
-    note: 'Eres mi persona favorita y eso no va a cambiar nunca 💗',
+      'A veces me quedo mirándote y flipo de la suerte que tengo de salir con la mejor novia del mundo, osea, contigooo. Me encanta cuando nos quedamos hablando hasta súper tarde, cuando me mandas mil TikToks y te enfadas si tardo dos segundos en contestarlos JAJSJA, y como siempre me sacas una sonrisa, aunque tu dia no haya sido el mejor, es por eso por lo que me encantas amor, y de verdad te lo digo que he tenido mucha suerte, estoy muy agradecido con la vida amor, por darme la oportunidad de estar contigo 💗💗💗💗',
+    note: 'Eres mi persona favorita y eso no va a cambiar nunca, amorchitooooo, te quiero muchisimoooooo💗💗💗💗',
   },
   {
     day: 15,
@@ -222,6 +227,16 @@ window.ADVENT_DAYS = [
   },
   {
     day: 17,
+    icon: '⚡',
+    type: 'doomsday',
+    title: 'Guía animada · Avengers: Doomsday 🎬',
+    content: '',
+    ticketBtnText: '¡Siii, vamos a ver Doomsday! 💬💚',
+    ticketWhatsAppMsg:
+      '¡Amoooor! 💚🎬 ¡Ya me he visto la guía animada del Día 17 y estoy lista para ir a ver Avengers: Doomsday juntitos! 🍿⚡',
+  },
+  {
+    day: 18,
     icon: '📸',
     type: 'photo',
     title: 'La mas guapaaa',
@@ -229,17 +244,6 @@ window.ADVENT_DAYS = [
     caption: 'La chica más guapa del mundo entero 💗',
     content:
       'No sé si tú te das cuenta, pero cuando pones esa carita pfff, es que no puedo amooorchitooo. Guárdate siempre esta foto amoooor porque sales increíble.',
-  },
-  {
-    day: 18,
-    icon: '🧩',
-    type: 'riddle',
-    title: 'Acertijo sobre nosotros',
-    content: 'A ver si te acuerdas de nuestra pelea eterna desde el principio JAJSJA:',
-    riddleQuestion:
-      'Vive en mi casa, a veces casi se escapa por la escalera, y desde el primer día dices que en realidad es TUYA y que te ama más a ti que a mí. ¿Quién es?',
-    acceptedAnswers: ['gata', 'la gata', 'tu gata', 'mi gata'],
-    revealText: '¡MI GATA! (Bueno vale, nuestra gata… pero un poquito mía también JAJSJA 🐱💗)',
   },
   {
     day: 19,

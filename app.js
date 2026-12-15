@@ -218,7 +218,7 @@
       activeModalCleanup();
       activeModalCleanup = null;
     }
-    modalCard.classList.remove('modal-card--game', 'modal-card--error');
+    modalCard.classList.remove('modal-card--game', 'modal-card--doomsday', 'modal-card--error');
   }
 
   function openDayModal(item) {
@@ -242,6 +242,8 @@
     // Contenido principal
     if (item.type === 'zombies') {
       renderZombiesDay(item, false);
+    } else if (item.type === 'doomsday') {
+      renderDoomsdayDay(item);
     } else if (item.type === 'letter') {
       renderLetterDay(item);
     } else {
@@ -261,6 +263,7 @@
       }
 
       if (item.type === 'voucher') renderVoucherDay(item);
+      if (item.type === 'ticket') renderTicketDay(item);
       if (item.type === 'quiz') renderQuizDay(item);
       if (item.type === 'scratch') renderScratchDay(item);
       if (item.type === 'riddle') renderRiddleDay(item);
@@ -564,6 +567,102 @@
     });
 
     modalBody.appendChild(box);
+  }
+
+  function buildTicketWhatsAppUrl(item) {
+    const phone = String(config.whatsappPhone || '').replace(/\D/g, '');
+    const message =
+      item.ticketWhatsAppMsg ||
+      `¡Hola amorchitooo! 🎬💗 Quiero canjear mi entrada de cine del Día ${item.day}: "${item.ticketRoom}" (Fila ${item.ticketRow} · Butacas ${item.ticketSeats}) 🍿`;
+    const encoded = encodeURIComponent(message);
+    return phone ? `https://wa.me/${phone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+  }
+
+  function renderTicketDay(item) {
+    const isRedeemed = redeemedVouchers.has(item.day);
+    const wrap = document.createElement('div');
+    wrap.className = 'cinema-ticket-wrap';
+    const themeClass = item.ticketTheme ? `cinema-ticket--${item.ticketTheme}` : '';
+    const defaultBtnLabel = item.ticketBtnText || 'Canjear entrada por WhatsApp 🎬💬';
+
+    wrap.innerHTML = `
+      <div class="cinema-ticket ${themeClass}" role="region" aria-label="Entrada de cine">
+        <div class="cinema-ticket__main">
+          <div class="cinema-ticket__top">
+            <span class="cinema-ticket__stars">★ ★ ★</span>
+            <span class="cinema-ticket__brand">${item.ticketBrand || 'ENTRADA DE CINE · VIP'}</span>
+            <span class="cinema-ticket__stars">★ ★ ★</span>
+          </div>
+          <div class="cinema-ticket__movie">${item.ticketMovie || item.title}</div>
+          <div class="cinema-ticket__room">
+            <span class="cinema-ticket__label">${item.ticketRoomLabel || 'SALA'}</span>
+            <span class="cinema-ticket__room-name">${item.ticketRoom}</span>
+          </div>
+          <div class="cinema-ticket__meta">
+            <div class="cinema-ticket__cell">
+              <span class="cinema-ticket__label">${item.ticketRowLabel || 'FILA'}</span>
+              <span class="cinema-ticket__value">${item.ticketRow}</span>
+            </div>
+            <div class="cinema-ticket__cell">
+              <span class="cinema-ticket__label">${item.ticketSeatsLabel || 'BUTACAS'}</span>
+              <span class="cinema-ticket__value">${item.ticketSeats}</span>
+            </div>
+            <div class="cinema-ticket__cell">
+              <span class="cinema-ticket__label">${item.ticketValidityLabel || 'VALIDEZ'}</span>
+              <span class="cinema-ticket__value">${item.ticketValidity || 'Siempre ♾️'}</span>
+            </div>
+          </div>
+          ${item.ticketExtras ? `<div class="cinema-ticket__extras">${item.ticketExtras}</div>` : ''}
+        </div>
+        <div class="cinema-ticket__divider" aria-hidden="true"></div>
+        <div class="cinema-ticket__stub">
+          <div class="cinema-ticket__stub-tag">${item.ticketStubTag || 'ENTRADA DOBLE'}</div>
+          <div class="cinema-ticket__stub-code">${item.ticketStubCode || `F${item.ticketRow} · B${item.ticketSeats}`}</div>
+          <div class="cinema-ticket__barcode" aria-hidden="true"></div>
+          <div class="cinema-ticket__serial">${item.ticketSerial || 'NO. 10-05-2025 · VIP'}</div>
+        </div>
+      </div>
+      <button type="button" class="primary-btn cinema-ticket__btn ${item.ticketTheme === 'doomsday' ? 'cinema-ticket__btn--doomsday' : ''} ${isRedeemed ? 'primary-btn--redeemed' : ''}">
+        ${isRedeemed ? 'Entrada canjeada ✓ · Enviar por WhatsApp 💬' : defaultBtnLabel}
+      </button>
+    `;
+
+    const btn = wrap.querySelector('.cinema-ticket__btn');
+    btn.addEventListener('click', () => {
+      if (!redeemedVouchers.has(item.day)) {
+        redeemedVouchers.add(item.day);
+        saveSet(STORAGE_KEYS.redeemed, redeemedVouchers);
+        btn.classList.add('primary-btn--redeemed');
+        btn.textContent = 'Entrada canjeada ✓ · Enviar por WhatsApp 💬';
+        showToast('¡Entradas reservadas amorchitooo! Abriendo WhatsApp 🎬💗');
+      } else {
+        showToast('Abriendo WhatsApp para enviarme la entrada 🎬💗');
+      }
+      window.open(buildTicketWhatsAppUrl(item), '_blank', 'noopener');
+    });
+
+    modalBody.appendChild(wrap);
+  }
+
+  function renderDoomsdayDay(item) {
+    modalCard.classList.add('modal-card--doomsday');
+    const host = document.createElement('div');
+    modalBody.appendChild(host);
+
+    if (typeof window.mountDoomsdayBriefing === 'function') {
+      activeModalCleanup = window.mountDoomsdayBriefing(host, {
+        item,
+        isRedeemed: redeemedVouchers.has(item.day),
+        onRedeem: () => {
+          if (!redeemedVouchers.has(item.day)) {
+            redeemedVouchers.add(item.day);
+            saveSet(STORAGE_KEYS.redeemed, redeemedVouchers);
+          }
+          showToast('¡Planazo confirmado! Abriendo WhatsApp 💚🎬');
+          window.open(buildTicketWhatsAppUrl(item), '_blank', 'noopener');
+        },
+      });
+    }
   }
 
   function renderQuizDay(item) {
