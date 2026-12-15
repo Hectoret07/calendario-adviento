@@ -221,7 +221,7 @@ window.ADVENT_DAYS = [
     type: 'voucher',
     title: 'Vale comodín de mimos',
     content:
-      'Para cualquier día en el que estés cansada de estudiar, de exámenes o simplemente te apetezca estar pegada a mí sin hacer nada.',
+      'Este vale te sirve para cualquier dia que estes cansadita amoooor, si lo usas tendre que estar todo el rato super hiper mimosoooo, y te dare muchisimos abracitos y todo lo que quieras amoooorchitoooo, te quiero muchisimoooo 💗💗💗💗',
     voucherTitle: 'Comodín Anti-Estrés',
     voucherDesc: 'Incluye mimos infinitos, abrazos largos, besitos y cero agobios. Uso inmediato 💗',
   },
