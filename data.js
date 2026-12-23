@@ -297,7 +297,7 @@ window.ADVENT_DAYS = [
     type: 'letter',
     title: '¡Feliz Nochebuena, amoooorchitoooo!',
     content:
-      'Bueno amoor, pues llegamos al día 24 ya!! Espero que te haya gustado muchísimo este calendario y que te haya sacado una sonrisa cada mañana de diciembre. Te lo digo con todo el corazón: eres lo mejor que tengo, te quiero muchísimo y espero pasar todas las Navidades de mi vida contigooo. ¡Feliz Navidad mi vidaaa, mua mua!',
+      'Bueno amoor, pues llegamos al día 24 ya!! Espero que te haya gustado muchísimo este calendario y que te haya sacado una sonrisa cada mañana de diciembre. Te lo digo con todo el corazón: eres lo mejor que tengo, te quiero muchísimo y espero pasar todas las Navidades de mi vida contigooo. ¡Feliz Navidad mi vidaaa, te quiero muchisisisismooooo eres la mejoooor!',
     note: 'P.D.: Ahora ya sí que tocan los abrazos y los regalos de verdad 💗💗💗',
   },
 ];
