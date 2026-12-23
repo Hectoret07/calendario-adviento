@@ -251,8 +251,8 @@ window.ADVENT_DAYS = [
     type: 'letter',
     title: 'Siempre contigo, mi vida',
     content:
-      'Quería aprovechar el día 19 para decirte que estoy súper orgulloso de ti. De todo lo que te esfuerzas con las clases, los exámenes, el gym y todo lo que haces. Ya sabes que a veces soy un cabezón y me equivoco en tonterías, pero quiero que tengas clarísimo que voy a luchar por estar contigo siempre, cueste lo que cueste.',
-    note: 'Tú puedeeees con todo amorchitooo, y aquí me tienes siempre 💗',
+      'Quería aprovechar el día 19 para decirte que estoy súper orgulloso de ti. De todo lo que te esfuerzas con las clases, los exámenes, y en todo lo que haces. Ya sabes que a veces soy un cabezón y me equivoco en tonterías, pero quiero que tengas clarísimo que voy a luchar por estar contigo siempre, cueste lo que cueste.',
+    note: 'Tú puedeeees con todo amorchitooo, y aquí me tienes siempreeeee, te quiero muchisisisimooooo amooor 💗',
   },
   {
     day: 20,
